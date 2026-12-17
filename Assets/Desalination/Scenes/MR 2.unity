@@ -61305,7 +61305,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3711799367079663623, guid: 895f6f3c2d334633b5800312285058d2, type: 3}
       propertyPath: m_SmoothMotionEnabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4134505312059479865, guid: 895f6f3c2d334633b5800312285058d2, type: 3}
       propertyPath: m_RootOrder
@@ -97818,7 +97818,7 @@ MonoBehaviour:
   duration: 3.8
   pullBack: 1.5
   riseUp: 0.15
-  endLookDownDeg: 8
+  endLookDownDeg: 0
 --- !u!1 &2127290403
 GameObject:
   m_ObjectHideFlags: 0
