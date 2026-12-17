@@ -46,7 +46,7 @@ GameObject:
   - component: {fileID: 4496225126580352563}
   - component: {fileID: 7503658096485658234}
   m_Layer: 5
-  m_Name: "OO\uACF5\uAC04\uC73C\uB85C\uC774\uB3D9"
+  m_Name: "\uACF5\uAC04\uC774\uB3D9"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5372,7 +5372,7 @@ GameObject:
   - component: {fileID: 7628679193573355937}
   - component: {fileID: 6276726824307859316}
   m_Layer: 5
-  m_Name: "\uC791\uB300\uAE30"
+  m_Name: "\uB9C9\uB300"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
