@@ -26,7 +26,7 @@ public static class ServerConfig
         {
             switch (Current)
             {
-                case Target.Company: return "192.168.0.66";
+                case Target.Company: return "192.168.0.50";
                 case Target.Local:
                 default:             return "localhost";
             }
