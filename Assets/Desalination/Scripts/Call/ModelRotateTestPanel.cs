@@ -259,11 +259,18 @@ public class ModelRotateTestPanel : MonoBehaviour
         foreach (var mf in root.GetComponentsInChildren<MeshFilter>())
         {
             if (mf.sharedMesh == null) continue;
-            var mc = mf.gameObject.AddComponent<MeshCollider>();
+            // 콜라이더는 같은 이름의 자식에 원래 레이어로 둔다 - 메시는 아래 DrawOverDock에서 ControllerOnTop으로
+            // 옮기는데, 그 레이어는 컨트롤러 레이의 raycastMask에 없어서 콜라이더까지 옮기면 잡을 수 없다.
+            // 이름이 같아야 AR에 보내는 부위 이름(hit.collider.gameObject.name)이 그대로다.
+            var colGo = new GameObject(mf.gameObject.name);
+            colGo.layer = mf.gameObject.layer;
+            colGo.transform.SetParent(mf.transform, false);
+            var mc = colGo.AddComponent<MeshCollider>();
             mc.sharedMesh = mf.sharedMesh;
             mc.convex = false;
             pointColliders.Add(mc);
         }
+        DrawOverDock(root);
 
         grabInteractable = root.AddComponent<XRGrabInteractable>();
         grabInteractable.movementType = XRBaseInteractable.MovementType.Kinematic;
@@ -282,6 +289,16 @@ public class ModelRotateTestPanel : MonoBehaviour
     const float MarkerWorldRadius = TargetSize * 0.05f;
     float MarkerLocalRadius => MarkerWorldRadius / Mathf.Max(0.0001f, modelRoot.transform.lossyScale.x);
 
+    // 도크는 UIOnTop 레이어라 깊이 비교 없이 맨 마지막에 그려져서, 앞에 있는 모델까지 흰 배경으로 덮어
+    // 흐릿하게만 보였다. 모델의 메시를 ControllerOnTop(도크 다음에 보통 깊이 비교로 다시 그리는 레이어,
+    // MrRenderSetup.SetupControllerOnTop)으로 옮겨 도크 위에 보이게 한다. 레이어가 없으면 그대로 둔다.
+    static void DrawOverDock(GameObject root)
+    {
+        int layer = LayerMask.NameToLayer("ControllerOnTop");
+        if (layer < 0) return;
+        foreach (var r in root.GetComponentsInChildren<Renderer>(true)) r.gameObject.layer = layer;
+    }
+
     // 가리킨 지점의 빨간 구 - modelRoot 자식이라 모델과 같이 돈다. 콜라이더를 없애 레이에 걸리지 않게 한다.
     GameObject CreatePointMarker()
     {
@@ -292,6 +309,7 @@ public class ModelRotateTestPanel : MonoBehaviour
         marker.transform.SetParent(modelRoot.transform, false);
         marker.transform.localScale = Vector3.one * MarkerLocalRadius;
         marker.GetComponent<Renderer>().material = new Material(Shader.Find("Unlit/Color")) { color = MrUiTheme.Danger };
+        DrawOverDock(marker);
         marker.SetActive(false);
         return marker;
     }

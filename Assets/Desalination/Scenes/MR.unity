@@ -57656,6 +57656,7 @@ MonoBehaviour:
   infoPanelFaceFlip: 0
   placeDockBesideInfo: 1
   dockPanelOffset: {x: 1.6, y: 0, z: 0}
+  modelFileName: equipment_2_erd.glb
 --- !u!114 &1267531707
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -111992,6 +111993,7 @@ MonoBehaviour:
   infoPanelFaceFlip: 0
   placeDockBesideInfo: 1
   dockPanelOffset: {x: 1.6, y: 0, z: 0}
+  modelFileName: equipment_nf.glb
 --- !u!114 &4421124167275170949
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -115850,6 +115852,7 @@ MonoBehaviour:
   infoPanelFaceFlip: 0
   placeDockBesideInfo: 1
   dockPanelOffset: {x: 1.6, y: 0, z: 0}
+  modelFileName: equipment_ro.glb
 --- !u!114 &5984727060503560181
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -120046,6 +120049,7 @@ MonoBehaviour:
   infoPanelFaceFlip: 0
   placeDockBesideInfo: 1
   dockPanelOffset: {x: 1.6, y: 0, z: 0}
+  modelFileName: equipment_oaro.glb
 --- !u!114 &7445514652706503158
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -120567,6 +120571,7 @@ MonoBehaviour:
   infoPanelFaceFlip: 0
   placeDockBesideInfo: 1
   dockPanelOffset: {x: 1.6, y: 0, z: 0}
+  modelFileName: equipment_watertank.glb
 --- !u!114 &7495379699227348907
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -122547,6 +122552,7 @@ MonoBehaviour:
   infoPanelFaceFlip: 0
   placeDockBesideInfo: 1
   dockPanelOffset: {x: 1.6, y: 0, z: 0}
+  modelFileName: equipment_hpro.glb
 --- !u!114 &7933905859963889344
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -125900,6 +125906,7 @@ MonoBehaviour:
   infoPanelFaceFlip: 0
   placeDockBesideInfo: 1
   dockPanelOffset: {x: 1.6, y: 0, z: 0}
+  modelFileName: equipment_d05e49ef.glb
 --- !u!114 &8989369183276355976
 MonoBehaviour:
   m_ObjectHideFlags: 0
