@@ -3,20 +3,30 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 알람 - /api/alarms
+// 알람 - /api/alarms (기능 정의서 AL_01~03). 알림은 기기 종류마다 하나씩 생기므로 MR은 platform=MR로 읽음 여부를 본다.
 public static class AlarmApi
 {
-    // 알람 목록(activeOnly면 활성 알람만)
+    const string Platform = "MR";
+
+    // 알람 목록(activeOnly면 활성 알람만). 각 항목에 MR 기준 읽음 여부(is_read)가 붙는다.
     public static IEnumerator List(bool activeOnly, Action<List<AlarmData>> onOk, Action<string> onFail) =>
-        ApiClient.Get<ApiResponse<List<AlarmData>>>("/api/alarms" + (activeOnly ? "?active=true" : ""),
+        ApiClient.Get<ApiResponse<List<AlarmData>>>("/api/alarms?platform=" + Platform + (activeOnly ? "&active=true" : ""),
             r => { if (r.success && r.data != null) onOk(r.data); else onFail(r.message ?? "알람 목록 없음"); }, onFail);
 
-    // 시연용 알람 주기 발생 시작/정지. 성공 시 서버 메시지를 돌려준다.
-    public static IEnumerator StartTrigger(Action<string> onOk, Action<string> onFail) =>
-        ApiClient.Send<ApiResponse<object>>("POST", "/api/alarms", null, r => onOk(r.message), onFail);
+    // 알람 상세(처리 이력 logs 포함)
+    public static IEnumerator Detail(string alarmId, Action<AlarmData> onOk, Action<string> onFail) =>
+        ApiClient.Get<ApiResponse<AlarmData>>("/api/alarms/" + alarmId,
+            r => { if (r.success && r.data != null) onOk(r.data); else onFail(r.message ?? "알람 없음"); }, onFail);
 
-    public static IEnumerator StopTrigger(Action<string> onOk, Action<string> onFail) =>
-        ApiClient.Send<ApiResponse<object>>("DELETE", "/api/alarms/active", null, r => onOk(r.message), onFail);
+    // 확인 - MR 알림을 읽음으로 하고 alarm_log에 acknowledged를 남긴다.
+    public static IEnumerator Acknowledge(string alarmId, Action onOk, Action<string> onFail) =>
+        ApiClient.Send("PATCH", "/api/alarms/" + alarmId + "/acknowledge",
+            new { platform = Platform, user_id = AuthSession.UserId }, onOk, onFail);
+
+    // 처리 완료 - 알람을 비활성으로 하고 alarm_log에 resolved를 남긴다.
+    public static IEnumerator Resolve(string alarmId, Action onOk, Action<string> onFail) =>
+        ApiClient.Send("PATCH", "/api/alarms/" + alarmId + "/resolve",
+            new { user_id = AuthSession.UserId }, onOk, onFail);
 }
 
 // 설비 정보·센서 - /api/equipment

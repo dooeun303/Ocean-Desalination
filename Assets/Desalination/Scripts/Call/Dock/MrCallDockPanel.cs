@@ -3,10 +3,10 @@ using UnityEngine;
 
 // 유지보수 협업 도크(Presenter). 통화 신호(VideoCallSignalingMR)를 받아 화면(MrCallDockView)·Agora(DockAgoraSession)·
 // 배치(DockArrivalLayout)를 움직인다. 통화가 수락돼야 뜨고(HandleCallAccepted) 끝나면 사라진다 -
-// WorkGuidePanel/LiveDrawOverlay와 동일한 규칙.
+// WorkGuidePanel과 동일한 규칙.
 // 2026-10-27 리팩토링 3단계: 화면 구성·Agora·배치를 각각 파일로 나누고, 여기에는 흐름만 남겼다.
 //
-// 씬에 빈 GameObject 하나 만들어서 이 컴포넌트만 붙이면 된다(MR 2: 시스템/MrCallDockPanel).
+// 씬에 빈 GameObject 하나 만들어서 이 컴포넌트만 붙이면 된다(MR: 시스템/MrCallDockPanel).
 public class MrCallDockPanel : MonoBehaviour
 {
     // 통화 수락~종료 동안 AR 원격 영상 / MR 시점 화면을 mp4로 녹화 → 종료 시 서버 업로드.
@@ -70,8 +70,6 @@ public class MrCallDockPanel : MonoBehaviour
         RewireInfoShareManager();
         WorkGuidePanel.Instance?.SetEmbedParent(view.GuideContent);
         ModelRotateTestPanel.Instance?.SetControlsEmbedParent(view.ModelContent);
-        LiveDrawOverlay.Instance?.SetControlsEmbedParent(view.DrawContent);
-        LiveDrawOverlay.Instance?.SetVideoAreaEmbedParent(view.VideoContainer);
     }
 
     void Update()

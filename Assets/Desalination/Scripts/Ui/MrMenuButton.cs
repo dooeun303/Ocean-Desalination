@@ -1,23 +1,29 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 // 2026-10-27 Quest: "우측 컨트롤러의 B 키를 누르면 메뉴가 나타나야 한다".
 // 씬의 XR Origin/메뉴(잡아서 옮길 수 있는 캔버스)를 B로 연다/닫는다.
 //  - 꺼져 있거나 시야 밖이면 → 눈앞(처음 메뉴와 같은 거리, 같은 크기로 보이게)에 띄운다
 //  - 이미 눈앞에 떠 있으면 → 닫는다
-// 씬을 건드리지 않도록 시작할 때 스스로 붙는다.
+// 씬을 건드리지 않도록 MR 씬이 열릴 때마다 스스로 붙는다(그 씬과 함께 사라짐).
+// 2026-12-23: 앱이 로그인 씬(LoginScene)에서 시작하므로 '첫 씬 로드 한 번'이 아니라 씬이 열릴 때마다 확인한다.
 public class MrMenuButton : MonoBehaviour
 {
     const string MenuPath = "시스템/XR Interaction Setup/XR Origin (XR Rig)/메뉴";
     const float InViewAngle = 35f; // 시선과 이 각도 안이면 "눈앞에 떠 있다"
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Bootstrap()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Register()
     {
-        if (GameObject.Find(MenuPath) == null) return; // 메뉴가 없는 씬
-        var go = new GameObject("[MrMenuButton]");
-        DontDestroyOnLoad(go);
-        go.AddComponent<MrMenuButton>();
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (GameObject.Find(MenuPath) == null) return; // 메뉴가 없는 씬(로그인 씬 등)
+        new GameObject("[MrMenuButton]").AddComponent<MrMenuButton>();
     }
 
     InputAction bButton;

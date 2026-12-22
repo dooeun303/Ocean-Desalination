@@ -15,6 +15,7 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 // 한 번 구운 뒤로는 프리팹을 에디터에서 직접 고친다. 다시 구우면 손으로 고친 내용은 덮어써진다.
 //   메뉴 Tools/MR/UI 프리팹 굽기/화상통화 도크, 또는
 //   Unity.exe -batchmode -quit -projectPath "<MR 프로젝트>" -executeMethod MrUiPrefabBuilder.BakeDock
+//   알림 상세: 메뉴 Tools/MR/UI 프리팹 굽기/알림 상세 (-executeMethod MrUiPrefabBuilder.BakeAlarmDetail)
 public static class MrUiPrefabBuilder
 {
     const string PrefabDir = "Assets/Desalination/Resources/MrUi";
@@ -25,6 +26,13 @@ public static class MrUiPrefabBuilder
     {
         var root = MrCallDockPrefabLayout.Build(UiFont());
         Save(root, MrCallDockView.PrefabName);
+    }
+
+    [MenuItem("Tools/MR/UI 프리팹 굽기/알림 상세")]
+    public static void BakeAlarmDetail()
+    {
+        var root = MrAlarmDetailPrefabLayout.Build(UiFont());
+        Save(root, MrAlarmDetailView.PrefabName);
     }
 
     // ── 공용 ──
@@ -245,7 +253,7 @@ static class MrCallDockPrefabLayout
         var layout = tabBar.gameObject.AddComponent<HorizontalLayoutGroup>();
         layout.childForceExpandWidth = true; layout.childForceExpandHeight = true;
         // 2026-12-17: Control이 꺼져 있으면 탭 크기가 기본값 100으로 남아(간격만 벌어짐) 글자가 줄바꿈되거나
-        // 탭 밖으로 삐져나왔다. 켜야 탭 4개가 패널 폭을 1/4씩 나눠 가진다.
+        // 탭 밖으로 삐져나왔다. 켜야 탭들이 패널 폭을 똑같이 나눠 가진다.
         layout.childControlWidth = true; layout.childControlHeight = true;
 
         foreach (var (name, label) in MrCallDockView.TabNames)
@@ -257,11 +265,10 @@ static class MrCallDockPrefabLayout
         content.sizeDelta = new Vector2(0f, ContentHeight);
         content.anchoredPosition = new Vector2(0f, -(HeaderHeight + VideoHeight + TabBarHeight));
 
-        // 작업가이드·3D모델·그리기 탭은 빈 자리 - 각 패널이 Start에서 자기 UI를 여기로 옮겨 붙인다.
+        // 작업가이드·3D모델 탭은 빈 자리 - 각 패널이 Start에서 자기 UI를 여기로 옮겨 붙인다.
         CreateEmptyTab(content, "GuideContent");
         CreateShareTab(content, font);
         CreateEmptyTab(content, "ModelContent");
-        CreateEmptyTab(content, "DrawContent");
     }
 
     static void CreateEmptyTab(Transform parent, string name)
@@ -338,6 +345,130 @@ static class MrCallDockPrefabLayout
     {
         var t = NewRect(name, parent).gameObject.AddComponent<Text>();
         t.font = font; t.fontSize = size; t.color = color; t.alignment = anchor;
+        return t;
+    }
+
+    static void Stretch(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+    }
+}
+
+// 알림 상세의 처음 모양 (기능 정의서 AL_02·AL_03). 이름(경로)은 MrAlarmDetailView가 찾는 이름과 맞아야 한다.
+// 위에서부터 헤더(제목·닫기) / 심각도 배지 + 설비명 / 코드·발생 시각·상태 / 설명 / 처리 이력 / 상태 줄 / 확인·처리 완료 버튼.
+static class MrAlarmDetailPrefabLayout
+{
+    const float Width = 760f;
+    const float Height = 720f;
+    const float Pad = 36f;
+
+    public static GameObject Build(Font font)
+    {
+        var root = new GameObject(MrAlarmDetailView.PrefabName);
+        var canvas = root.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        root.GetComponent<RectTransform>().sizeDelta = new Vector2(Width, Height);
+        root.AddComponent<GraphicRaycaster>();
+        root.AddComponent<TrackedDeviceGraphicRaycaster>();
+
+        // 도크와 같은 잡기 레시피 - 손으로 옮길 수 있게
+        var col = root.AddComponent<BoxCollider>();
+        col.size = new Vector3(Width, Height, 40f);
+        var rb = root.AddComponent<Rigidbody>();
+        rb.useGravity = false; rb.isKinematic = true;
+        var grab = root.AddComponent<XRGrabInteractable>();
+        grab.movementType = XRBaseInteractable.MovementType.Kinematic;
+        grab.throwOnDetach = false;
+
+        var bg = root.AddComponent<Image>();
+        bg.color = MrUiTheme.Panel;
+        MrUiTheme.Round(bg, 24);
+
+        // 헤더
+        var header = Rect("Header", root.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 96f));
+        var title = Label("Title", header, font, 36, MrUiTheme.Ink, TextAnchor.MiddleLeft, "알림 상세");
+        title.fontStyle = FontStyle.Bold;
+        title.rectTransform.anchorMin = Vector2.zero; title.rectTransform.anchorMax = Vector2.one;
+        title.rectTransform.offsetMin = new Vector2(Pad, 0f); title.rectTransform.offsetMax = new Vector2(-100f, 0f);
+        var close = Rect("CloseButton", header, Vector2.one, Vector2.one, Vector2.one, new Vector2(-16f, -16f), new Vector2(64f, 64f));
+        var closeBg = close.gameObject.AddComponent<Image>();
+        closeBg.color = MrUiTheme.Danger; MrUiTheme.Round(closeBg, 12);
+        close.gameObject.AddComponent<Button>().targetGraphic = closeBg;
+        Stretch(Label("Label", close, font, 32, Color.white, TextAnchor.MiddleCenter, "✕").rectTransform);
+
+        // 심각도 배지 + 설비명
+        float y = -110f;
+        var sev = Rect("Severity", root.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Pad, y), new Vector2(110f, 52f));
+        var sevBg = sev.gameObject.AddComponent<Image>();
+        sevBg.color = MrUiTheme.Danger; MrUiTheme.Round(sevBg, 12);
+        Stretch(Label("Label", sev, font, 28, Color.white, TextAnchor.MiddleCenter, "위험").rectTransform);
+        var eq = Label("Equipment", root.transform, font, 34, MrUiTheme.Ink, TextAnchor.MiddleLeft, "설비명");
+        eq.fontStyle = FontStyle.Bold;
+        Place(eq.rectTransform, new Vector2(Pad + 130f, y), new Vector2(Width - Pad * 2 - 130f, 52f));
+
+        y -= 70f;
+        Place(Label("Meta", root.transform, font, 24, MrUiTheme.InkDim, TextAnchor.MiddleLeft, "코드 · 발생 시각 · 상태").rectTransform,
+            new Vector2(Pad, y), new Vector2(Width - Pad * 2, 36f));
+
+        y -= 52f;
+        var desc = Label("Description", root.transform, font, 28, MrUiTheme.Ink, TextAnchor.UpperLeft, "알람 설명");
+        desc.horizontalOverflow = HorizontalWrapMode.Wrap; desc.verticalOverflow = VerticalWrapMode.Truncate;
+        Place(desc.rectTransform, new Vector2(Pad, y), new Vector2(Width - Pad * 2, 130f));
+
+        y -= 146f;
+        var hist = Label("History", root.transform, font, 22, MrUiTheme.InkDim, TextAnchor.UpperLeft, "처리 이력");
+        hist.horizontalOverflow = HorizontalWrapMode.Wrap; hist.verticalOverflow = VerticalWrapMode.Truncate;
+        hist.lineSpacing = 1.2f;
+        Place(hist.rectTransform, new Vector2(Pad, y), new Vector2(Width - Pad * 2, 160f));
+
+        // 아래: 상태 줄 + 버튼 두 개
+        var status = Label("Status", root.transform, font, 24, MrUiTheme.Warn, TextAnchor.MiddleCenter, "");
+        var srt = status.rectTransform;
+        srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0f); srt.pivot = new Vector2(0.5f, 0f);
+        srt.anchoredPosition = new Vector2(0f, 128f); srt.sizeDelta = new Vector2(Width - Pad * 2, 36f);
+
+        var buttons = Rect("Buttons", root.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 32f), new Vector2(-Pad * 2, 84f));
+        var hl = buttons.gameObject.AddComponent<HorizontalLayoutGroup>();
+        hl.spacing = 24f; hl.childControlWidth = hl.childControlHeight = true; hl.childForceExpandWidth = hl.childForceExpandHeight = true;
+        ActionButton(buttons, font, "AckButton", "확인", MrUiTheme.AccentSoft, MrUiTheme.Ink);
+        ActionButton(buttons, font, "ResolveButton", "처리 완료", MrUiTheme.Accent, Color.white);
+        return root;
+    }
+
+    static void ActionButton(Transform parent, Font font, string name, string label, Color bgColor, Color textColor)
+    {
+        var rt = new GameObject(name).AddComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        var img = rt.gameObject.AddComponent<Image>();
+        img.color = bgColor; MrUiTheme.Round(img, 16);
+        rt.gameObject.AddComponent<Button>().targetGraphic = img;
+        Stretch(Label("Label", rt, font, 30, textColor, TextAnchor.MiddleCenter, label).rectTransform);
+    }
+
+    static RectTransform Rect(string name, Transform parent, Vector2 aMin, Vector2 aMax, Vector2 pivot, Vector2 pos, Vector2 size)
+    {
+        var rt = new GameObject(name).AddComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        rt.anchorMin = aMin; rt.anchorMax = aMax; rt.pivot = pivot;
+        rt.anchoredPosition = pos; rt.sizeDelta = size;
+        return rt;
+    }
+
+    // 왼쪽 위 기준 자리
+    static void Place(RectTransform rt, Vector2 pos, Vector2 size)
+    {
+        rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f); rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = pos; rt.sizeDelta = size;
+    }
+
+    static Text Label(string name, Transform parent, Font font, int size, Color color, TextAnchor anchor, string text)
+    {
+        var rt = new GameObject(name).AddComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        var t = rt.gameObject.AddComponent<Text>();
+        t.font = font; t.fontSize = size; t.color = color; t.alignment = anchor; t.text = text;
+        t.raycastTarget = false;
         return t;
     }
 

@@ -71,7 +71,7 @@ public static class MrRenderSetup
     //    → 레이어 "ControllerOnTop"을 만들고 UIOnTop 다음에 다시 그린다(깊이 비교는 보통대로라 설비 같은
     //      실제 물체에는 가려지고, 깊이를 쓰지 않는 도크 위에만 보인다). 컨트롤러를 이 레이어로 옮기는 건 런타임 MrControllerOnTop.
     const string ControllerLayerName = "ControllerOnTop";
-    const string ScenePath = "Assets/Desalination/Scenes/MR 2.unity";
+    const string ScenePath = "Assets/Desalination/Scenes/MR.unity";
 
     public static void SetupControllerOnTop()
     {

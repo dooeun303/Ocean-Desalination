@@ -12,7 +12,7 @@ using UnityEngine;
 //   Unity.exe -batchmode -quit -projectPath "<MR 프로젝트>" -executeMethod MrSceneCleanup.Report
 public static class MrSceneCleanup
 {
-    const string ScenePath = "Assets/Desalination/Scenes/MR 2.unity";
+    const string ScenePath = "Assets/Desalination/Scenes/MR.unity";
 
     public static void Report() => Run(false);
     public static void Apply() => Run(true);

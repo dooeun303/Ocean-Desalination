@@ -18,14 +18,10 @@ public static class WsMessageType
     public const string MaintenanceComplete = "maintenance_complete";  // AR→MR 작업 결과 저장 완료
     public const string FileShare = "file_share";                      // MR(또는 서버)→AR 파일 공유 { file_id, file_url }
 
-    // 통화 중 실시간 지시(MR→AR)
-    public const string DrawStart = "draw_start";       // { strokeId, drawColor, drawWidth }
-    public const string DrawPoint = "draw_point";       // { strokeId, drawX, drawY } 0..1 정규화
-    public const string DrawEnd = "draw_end";           // { strokeId }
+    // 통화 중 3D 모델 공유(MR→AR). 실시간 그리기(draw_*)·분해도(model_explode)는 2026-12 문서 맞추기에서 삭제.
     public const string ModelView = "model_view";       // 3D 모델 창 열림/닫힘 { modelViewOpen, modelUrl }
     public const string ModelRotate = "model_rotate";   // { rotX, rotY, rotZ, rotW }
     public const string ModelPoint = "model_point";     // { pointing, partName, pointX..Z, normX..Z }
-    public const string ModelExplode = "model_explode"; // { exploded }
 
     // 고장예지 알람(서버→MR/AR)
     public const string Alarm = "ALARM";

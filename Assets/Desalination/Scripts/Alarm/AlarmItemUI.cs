@@ -30,8 +30,10 @@ public class AlarmItemUI : MonoBehaviour
 
         if (contentText != null)
         {
-            // equipment 이름, 알람 description
-            contentText.text = $"{alarm.equipment?.name} - {alarm.description}";
+            // [심각도] 설비 이름 - 설명. 안 읽은 알림은 ●, 처리된 알림은 (처리됨)
+            string unread = alarm.is_read || !alarm.is_active ? "" : "● ";
+            string done = alarm.is_active ? "" : "  (처리됨)";
+            contentText.text = $"{unread}[{AlarmData.SeverityLabel(alarm.severity)}] {alarm.equipment?.name} - {alarm.description}{done}";
 
             
         }

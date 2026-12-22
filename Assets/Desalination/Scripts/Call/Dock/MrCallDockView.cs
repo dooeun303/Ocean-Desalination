@@ -6,18 +6,19 @@ using UnityEngine.UI;
 // 표시용 메서드와 버튼 이벤트만 내놓는다. 2026-10-27 리팩토링 4단계: 예전엔 UI를 여기서 코드로 만들었는데,
 // 그 코드는 프리팹을 굽는 에디터 도구(DevTools/Editor/MrUiPrefabBuilder)로 옮겼다 - 모양은 프리팹에서 고친다.
 // 언제 무엇을 보여줄지는 MrCallDockPanel(Presenter)이 정한다 - 여기에는 통화·서버·배치 로직이 없다.
-// 위쪽에 화상통화 영상을 크게, 그 아래 작업가이드/파일공유·지시/3D모델/그리기 탭. 탭 내용은 다른 패널
-// (WorkGuidePanel/ModelRotateTestPanel/LiveDrawOverlay)이 GuideContent/ModelContent/DrawContent 자리에 끼워 넣는다.
+// 위쪽에 화상통화 영상을 크게, 그 아래 작업가이드/파일공유·지시/3D모델 탭. 탭 내용은 다른 패널
+// (WorkGuidePanel/ModelRotateTestPanel)이 GuideContent/ModelContent 자리에 끼워 넣는다.
+// 2026-12-23: 네 번째 '그리기' 탭(실시간 그리기)은 문서에 없어 뺐다. '지시하기'의 그리기는 파일공유·지시 탭에 그대로 있다.
 public class MrCallDockView
 {
-    public enum Tab { Guide, Share, Model, Draw }
+    public enum Tab { Guide, Share, Model }
 
     public const float PanelWidth = 900f;
     public const string PrefabName = "MrCallDockCanvas";
     // 탭 오브젝트 이름과 글자 - 프리팹을 구울 때와 연결할 때 같이 쓴다(순서 = Tab 순서).
     public static readonly (string name, string label)[] TabNames =
     {
-        ("Tab_작업가이드", "작업가이드"), ("Tab_파일공유·지시", "파일공유·지시"), ("Tab_3D모델", "3D모델"), ("Tab_그리기", "그리기"),
+        ("Tab_작업가이드", "작업가이드"), ("Tab_파일공유·지시", "파일공유·지시"), ("Tab_3D모델", "3D모델"),
     };
 
     public const string DefaultConnectingText = "연결 대기 중";
@@ -35,7 +36,6 @@ public class MrCallDockView
     public RectTransform VideoContainer { get; private set; }
     public RectTransform GuideContent { get; private set; }
     public RectTransform ModelContent { get; private set; }
-    public RectTransform DrawContent { get; private set; }
 
     // 파일공유(DropZone)와 지시하기(InstructionDrawing) 전송 결과가 같이 쓰는 검은 토스트
     public GameObject ShareAlert { get; private set; }
@@ -45,9 +45,9 @@ public class MrCallDockView
     Text connectingText;
     Text callTimeText, headerTitleText, headerStatusText;
 
-    Image guideUnderline, shareUnderline, modelUnderline, drawUnderline;
-    Text guideTabLabel, shareTabLabel, modelTabLabel, drawTabLabel;
-    GameObject guideContentGo, shareContentGo, modelContentGo, drawContentGo;
+    Image guideUnderline, shareUnderline, modelUnderline;
+    Text guideTabLabel, shareTabLabel, modelTabLabel;
+    GameObject guideContentGo, shareContentGo, modelContentGo;
 
     public MrCallDockView()
     {
@@ -86,17 +86,14 @@ public class MrCallDockView
         guideContentGo.SetActive(tab == Tab.Guide);
         shareContentGo.SetActive(tab == Tab.Share);
         modelContentGo.SetActive(tab == Tab.Model);
-        drawContentGo.SetActive(tab == Tab.Draw);
 
         guideUnderline.gameObject.SetActive(tab == Tab.Guide);
         shareUnderline.gameObject.SetActive(tab == Tab.Share);
         modelUnderline.gameObject.SetActive(tab == Tab.Model);
-        drawUnderline.gameObject.SetActive(tab == Tab.Draw);
 
         guideTabLabel.color = tab == Tab.Guide ? MrUiTheme.Accent : MrUiTheme.InkDim;
         shareTabLabel.color = tab == Tab.Share ? MrUiTheme.Accent : MrUiTheme.InkDim;
         modelTabLabel.color = tab == Tab.Model ? MrUiTheme.Accent : MrUiTheme.InkDim;
-        drawTabLabel.color = tab == Tab.Draw ? MrUiTheme.Accent : MrUiTheme.InkDim;
     }
 
     // ───────────────────────────── 프리팹 연결 ─────────────────────────────
@@ -137,15 +134,13 @@ public class MrCallDockView
             tabs[i] = Find<Text>(tabT, "Label");
             underlines[i] = Find<Image>(tabT, "Underline");
         }
-        (guideTabLabel, shareTabLabel, modelTabLabel, drawTabLabel) = (tabs[0], tabs[1], tabs[2], tabs[3]);
-        (guideUnderline, shareUnderline, modelUnderline, drawUnderline) = (underlines[0], underlines[1], underlines[2], underlines[3]);
+        (guideTabLabel, shareTabLabel, modelTabLabel) = (tabs[0], tabs[1], tabs[2]);
+        (guideUnderline, shareUnderline, modelUnderline) = (underlines[0], underlines[1], underlines[2]);
 
         GuideContent = Find<RectTransform>(t, "ContentArea/GuideContent");
         ModelContent = Find<RectTransform>(t, "ContentArea/ModelContent");
-        DrawContent = Find<RectTransform>(t, "ContentArea/DrawContent");
         guideContentGo = GuideContent.gameObject;
         modelContentGo = ModelContent.gameObject;
-        drawContentGo = DrawContent.gameObject;
         shareContentGo = Find<Transform>(t, "ContentArea/ShareContent").gameObject;
         Find<Button>(t, "ContentArea/ShareContent/FileShareBtn").onClick.AddListener(() => FileShareClicked?.Invoke());
         Find<Button>(t, "ContentArea/ShareContent/OpenInstructionBtn").onClick.AddListener(() => InstructionClicked?.Invoke());

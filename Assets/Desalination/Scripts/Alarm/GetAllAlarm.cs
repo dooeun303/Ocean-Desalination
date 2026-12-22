@@ -5,10 +5,15 @@ using UnityEngine.Networking;
 using UnityEngine.UI;
 using TMPro;
 
+// 메뉴 → 알림 리스트 (기능 정의서 AL_01·AL_02). 활성/전체 전환, 페이지, 항목을 누르면 알림 상세(MrAlarmDetailView).
 public class GetAllAlarm : MonoBehaviour
 {
     [Header("탭")]
-    public bool activeOnly = false;
+    public bool activeOnly = true;
+
+    [Header("활성/전체 전환 (비우면 이름으로 찾음: Image/title (1), Image/title (1)/필터)")]
+    public TMP_Text filterStateText; // "활성 알림" / "전체 알림"
+    public Button filterButton;      // 누르면 전환. 글자는 반대쪽 보기("전체 보기" / "활성만 보기")
 
     [Header("아이템 프리팹 & 부모 오브젝트")]
     public GameObject alarmItemPrefab;  // 알람리스트(1) 프리팹
@@ -26,11 +31,40 @@ public class GetAllAlarm : MonoBehaviour
     private int _currentPage = 0; // 현재 페이지
     private const int ITEMS_PER_PAGE = 4; // 페이지당 항목수 4
 
+    void Awake()
+    {
+        if (filterStateText == null) filterStateText = transform.Find("Image/title (1)")?.GetComponent<TMP_Text>();
+        if (filterButton == null) filterButton = transform.Find("Image/title (1)/필터")?.GetComponent<Button>();
+        if (filterButton != null) filterButton.onClick.AddListener(ToggleFilter);
+    }
+
     // 패널에 붙인 스크립트니까, 패널이 켜지면 코루틴이 실행됨
     void OnEnable()
     {
+        RefreshFilterLabels();
         StartCoroutine(FetchAlarms());
     }
+
+    // 활성 알림만 ↔ 전체(처리된 알림 포함)
+    public void ToggleFilter()
+    {
+        activeOnly = !activeOnly;
+        RefreshFilterLabels();
+        StartCoroutine(FetchAlarms());
+    }
+
+    void RefreshFilterLabels()
+    {
+        if (filterStateText != null) filterStateText.text = activeOnly ? "활성 알림" : "전체 알림";
+        var label = filterButton != null ? filterButton.GetComponentInChildren<TMP_Text>() : null;
+        if (label != null) label.text = activeOnly ? "전체 보기" : "활성만 보기";
+    }
+
+    // 상세에서 확인·처리하면 목록을 다시 읽는다
+    void OnAlarmChanged() { if (isActiveAndEnabled) StartCoroutine(FetchAlarms()); }
+
+    void Start() => MrAlarmDetailView.Changed += OnAlarmChanged;
+    void OnDestroy() => MrAlarmDetailView.Changed -= OnAlarmChanged;
 
     // 새로고침 버튼 누를때도, 코루틴이 실행됨
     public void OnRefreshButton()
@@ -76,6 +110,16 @@ public class GetAllAlarm : MonoBehaviour
 
             if (itemUI != null)
                 itemUI.SetData(alarm); // alarmItemUI 스크립트의 SetData 함수에 alarm 현재 alarm 을 전달
+
+            // 항목을 누르면 알림 상세 (AL_02). 항목 프리팹에 버튼이 없으면 배경 이미지로 만든다.
+            var button = item.GetComponent<Button>();
+            if (button == null)
+            {
+                button = item.AddComponent<Button>();
+                button.targetGraphic = item.GetComponent<Image>();
+            }
+            string id = alarm.Id;
+            button.onClick.AddListener(() => MrAlarmDetailView.Open(id));
         }
 
         // 버튼 활성화 여부
@@ -85,7 +129,7 @@ public class GetAllAlarm : MonoBehaviour
 
         // 페이지 텍스트 (선택)
         if (pageText != null)
-            pageText.text = _alarms.Count == 0 ? "알람 없음" : $"{_currentPage + 1} / {totalPages}";
+            pageText.text = _alarms.Count == 0 ? (activeOnly ? "활성 알람 없음" : "알람 없음") : $"{_currentPage + 1} / {totalPages}";
     }
     
 

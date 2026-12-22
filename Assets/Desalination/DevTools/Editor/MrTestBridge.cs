@@ -25,11 +25,11 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class MrTestBridge
 {
-    // 커맨드라인에서 에디터를 열자마자 MR 2 씬으로 Play에 들어간다 - 사람이 Play를 누르지 않아도 브리지 명령을 쓸 수 있게.
+    // 커맨드라인에서 에디터를 열자마자 MR 씬으로 Play에 들어간다 - 사람이 Play를 누르지 않아도 브리지 명령을 쓸 수 있게.
     //   Unity.exe -projectPath "<MR 프로젝트>" -executeMethod MrTestBridge.PlayMr2
     public static void PlayMr2()
     {
-        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Desalination/Scenes/MR 2.unity");
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Desalination/Scenes/MR.unity");
         EditorApplication.isPlaying = true;
     }
 

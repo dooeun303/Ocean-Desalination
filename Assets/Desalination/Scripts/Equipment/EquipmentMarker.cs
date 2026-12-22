@@ -51,6 +51,17 @@ public class EquipmentMarker : MonoBehaviour
     [Tooltip("정보 패널 로컬 기준 도크 위치(x+: 오른쪽). 정보 패널 폭에 맞게 조절")]
     public Vector3 dockPanelOffset = new Vector3(1.6f, 0f, 0f);
 
+    [Header("원격지원 3D 모델")]
+    [Tooltip("서버 uploads 폴더의 glb 파일 이름(영문, 예: equipment_nf.glb). 원격지원 도크 '3D모델' 탭에 이 모델이 뜬다.\n" +
+             "비우면 탭 버튼에 '3D 모델 없음'. Tools > MR > 설비 3D 파일 만들기 (선택한 오브젝트)로 만들면 자동으로 채워진다.")]
+    public string modelFileName;
+
+    // 원격지원 3D 모델 전체 주소. 파일이 지정되지 않았으면 null.
+    public string ModelUrl => string.IsNullOrWhiteSpace(modelFileName) ? null : ServerConfig.BaseUrl + "/uploads/" + modelFileName.Trim();
+
+    // 지금 원격지원 중인 설비 - 설비를 눌러 도착하면 MrArrivalState.Marker, 하이라이트 중이면 그 설비.
+    public static EquipmentMarker Current => CurrentlyHighlighted != null ? CurrentlyHighlighted : MrArrivalState.Marker;
+
     // 마지막으로 Highlight()를 시작한 설비를 기억 - 어디서든 StopHighlight() 할 수 있게. MR-AR는 1:1.
     public static EquipmentMarker CurrentlyHighlighted { get; private set; }
 

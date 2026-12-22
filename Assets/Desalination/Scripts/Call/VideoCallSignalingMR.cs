@@ -174,25 +174,6 @@ public class VideoCallSignalingMR : MonoBehaviour
     public static event Action<string> OnSupportCallRequested; // remote_support.id
 
     // ─────────────────────────────────────────────
-    // 실시간 그리기: 새 선 시작 / 점 추가 / 선 끝 (LiveDrawOverlay에서 호출)
-    // AR쪽 InmoVideoCallSignaling.cs의 OnDrawStart/OnDrawPoint/OnDrawEnd로 수신됨.
-    // ─────────────────────────────────────────────
-    public void SendDrawStart(string strokeId, string colorHex, float widthNorm)
-    {
-        Send(new CallSignalMessage { type = WsMessageType.DrawStart, strokeId = strokeId, drawColor = colorHex, drawWidth = widthNorm });
-    }
-
-    public void SendDrawPoint(string strokeId, float x, float y)
-    {
-        Send(new CallSignalMessage { type = WsMessageType.DrawPoint, strokeId = strokeId, drawX = x, drawY = y });
-    }
-
-    public void SendDrawEnd(string strokeId)
-    {
-        Send(new CallSignalMessage { type = WsMessageType.DrawEnd, strokeId = strokeId });
-    }
-
-    // ─────────────────────────────────────────────
     // 3D 모델 회전 스트리밍 (모델 회전 테스트 패널에서 드래그로 회전시키는 동안 호출)
     // AR쪽 InmoVideoCallSignaling.cs의 OnModelRotateReceived로 수신됨.
     // ─────────────────────────────────────────────
@@ -223,16 +204,6 @@ public class VideoCallSignalingMR : MonoBehaviour
             normY = localNormal.y,
             normZ = localNormal.z
         });
-    }
-
-    // ─────────────────────────────────────────────
-    // 3D 모델 분해도 토글 (모델 회전 테스트 패널에서 "분해/조립" 버튼 누를 때 호출)
-    // AR쪽 InmoVideoCallSignaling.cs의 OnModelExplodeReceived로 수신됨. 애니메이션 자체는
-    // 이 신호를 받은 쪽이 각자 재생한다(중간값을 계속 스트리밍하지 않음).
-    // ─────────────────────────────────────────────
-    public void SendModelExplode(bool exploded)
-    {
-        Send(new CallSignalMessage { type = WsMessageType.ModelExplode, exploded = exploded });
     }
 
     // ─────────────────────────────────────────────
@@ -292,7 +263,7 @@ public class VideoCallSignalingMR : MonoBehaviour
 
     // 2026-08-26: MR 도크의 닫기 버튼처럼 "내가(MR이) 먼저 통화를 끊는" 경우 전용 - AR에는 기존
     // EndCall()로 WS만 보내면 되지만, MR 자기 자신의 OnCallEnded 구독자(MrCallDockPanel/
-    // ModelRotateTestPanel/WorkGuidePanel/LiveDrawOverlay)는 "AR이 끊었을 때"만 반응하도록
+    // ModelRotateTestPanel/WorkGuidePanel)는 "AR이 끊었을 때"만 반응하도록
     // 짜여 있어서(네트워크로 받은 call_end만 그 이벤트를 발화함) 로컬에서 직접 끊을 땐 아무도
     // 정리가 안 된다. 그래서 같은 이벤트를 로컬에서도 발화해 기존 정리 로직을 그대로 재사용한다.
     public void EndCallAsInitiator(string channelName)
@@ -320,11 +291,6 @@ public class CallSignalMessage
     public bool accepted;       // call_response 일 때만 사용
     public int stepIndex;       // guide_step_control 일 때만 사용 (1부터 시작)
     public int stepCount;       // guide_step_control 일 때만 사용
-    public string strokeId;     // draw_start/draw_point/draw_end 공용
-    public string drawColor;    // draw_start 전용 - "#RRGGBB"
-    public float drawWidth;     // draw_start 전용 - 캔버스 너비 대비 정규화된 두께
-    public float drawX;         // draw_point 전용 - 0..1 정규화
-    public float drawY;         // draw_point 전용 - 0..1 정규화
     public float rotX;          // model_rotate 전용 - 쿼터니언 x
     public float rotY;          // model_rotate 전용 - 쿼터니언 y
     public float rotZ;          // model_rotate 전용 - 쿼터니언 z
@@ -337,7 +303,6 @@ public class CallSignalMessage
     public float normX;         // model_point 전용 - 히트 지점 표면 법선(로컬 방향)
     public float normY;         // model_point 전용 - 히트 지점 표면 법선(로컬 방향)
     public float normZ;         // model_point 전용 - 히트 지점 표면 법선(로컬 방향)
-    public bool exploded;       // model_explode 전용 - 분해도 펼침 여부
     public bool modelViewOpen;  // model_view 전용 - 3D 모델 창이 열렸는지
     public string modelUrl;     // model_view 전용 - open=true일 때 AR이 불러올 glb URL
     public string id;           // support_call_request 전용 - remote_support.id (서버 support_call.js POST가 보냄)
