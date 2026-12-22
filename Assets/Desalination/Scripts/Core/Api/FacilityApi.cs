@@ -10,6 +10,21 @@ public static class AlarmApi
     public static IEnumerator List(bool activeOnly, Action<List<AlarmData>> onOk, Action<string> onFail) =>
         ApiClient.Get<ApiResponse<List<AlarmData>>>("/api/alarms" + (activeOnly ? "?active=true" : ""),
             r => { if (r.success && r.data != null) onOk(r.data); else onFail(r.message ?? "알람 목록 없음"); }, onFail);
+
+    // 알람 상세 + 발생 이력
+    public static IEnumerator Get(string alarmId, Action<AlarmData> onOk, Action<string> onFail) =>
+        ApiClient.Get<ApiResponse<AlarmData>>("/api/alarms/" + alarmId,
+            r => { if (r.success && r.data != null) onOk(r.data); else onFail(r.message ?? "알람 없음"); }, onFail);
+
+    // 확인(알림 읽음)
+    public static IEnumerator Acknowledge(string alarmId, Action onOk, Action<string> onFail) =>
+        ApiClient.Send("PATCH", $"/api/alarms/{alarmId}/acknowledge", Handler, onOk, onFail);
+
+    // 처리(알람 비활성)
+    public static IEnumerator Resolve(string alarmId, Action onOk, Action<string> onFail) =>
+        ApiClient.Send("PATCH", $"/api/alarms/{alarmId}/resolve", Handler, onOk, onFail);
+
+    static object Handler => new { platform = "MR", handled_by = AuthSession.UserId };
 }
 
 // 설비 정보·센서 - /api/equipment

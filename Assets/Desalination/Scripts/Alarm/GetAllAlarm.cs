@@ -7,8 +7,13 @@ using TMPro;
 
 public class GetAllAlarm : MonoBehaviour
 {
-    [Header("탭")]
-    public bool activeOnly = false;
+    [Header("활성 알람만 볼지(끄면 전체)")]
+    public bool activeOnly = true;
+    public TMP_Text filterText;        // 지금 보고 있는 범위
+    public TMP_Text filterButtonText;  // 누르면 바뀔 범위
+
+    [Header("알림 상세")]
+    public AlarmDetailPanel detailPanel;
 
     [Header("아이템 프리팹 & 부모 오브젝트")]
     public GameObject alarmItemPrefab;  // 알람리스트(1) 프리팹
@@ -29,6 +34,20 @@ public class GetAllAlarm : MonoBehaviour
     // 패널에 붙인 스크립트니까, 패널이 켜지면 코루틴이 실행됨
     void OnEnable()
     {
+        AlarmDetailPanel.OnAlarmHandled += HandleAlarmHandled;
+        detailPanel.Close();
+        StartCoroutine(FetchAlarms());
+    }
+
+    void OnDisable() => AlarmDetailPanel.OnAlarmHandled -= HandleAlarmHandled;
+
+    // 상세에서 확인·처리하면 보던 쪽을 유지한 채 목록만 다시 읽는다.
+    void HandleAlarmHandled() => StartCoroutine(FetchAlarms(keepPage: true));
+
+    // 활성/전체 전환 버튼
+    public void OnToggleFilter()
+    {
+        activeOnly = !activeOnly;
         StartCoroutine(FetchAlarms());
     }
 
@@ -39,15 +58,19 @@ public class GetAllAlarm : MonoBehaviour
     }
 
     // 서버에서 알람 목록 조회
-    public IEnumerator FetchAlarms()
+    public IEnumerator FetchAlarms(bool keepPage = false)
     {
+        filterText.text = activeOnly ? "활성 알람" : "전체 알람";
+        filterButtonText.text = activeOnly ? "전체 보기" : "활성만 보기";
+
         List<AlarmData> alarms = null;
         yield return AlarmApi.List(activeOnly, list => alarms = list,
             e => Debug.LogError("[GetAllAlarm] 요청 실패: " + e));
         if (alarms == null) yield break;
 
         _alarms = alarms;
-        _currentPage = 0; // 현재 페이지 0으로 설정하고 페이지 렌더링하기
+        int lastPage = Mathf.Max(0, Mathf.CeilToInt((float)_alarms.Count / ITEMS_PER_PAGE) - 1);
+        _currentPage = keepPage ? Mathf.Min(_currentPage, lastPage) : 0;
         RenderPage();
     }
 
@@ -75,7 +98,7 @@ public class GetAllAlarm : MonoBehaviour
             AlarmItemUI itemUI = item.GetComponent<AlarmItemUI>();
 
             if (itemUI != null)
-                itemUI.SetData(alarm); // alarmItemUI 스크립트의 SetData 함수에 alarm 현재 alarm 을 전달
+                itemUI.SetData(alarm, detailPanel.Open); // 누르면 상세를 연다
         }
 
         // 버튼 활성화 여부
