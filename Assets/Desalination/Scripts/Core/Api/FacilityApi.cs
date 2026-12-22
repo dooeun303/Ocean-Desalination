@@ -10,13 +10,6 @@ public static class AlarmApi
     public static IEnumerator List(bool activeOnly, Action<List<AlarmData>> onOk, Action<string> onFail) =>
         ApiClient.Get<ApiResponse<List<AlarmData>>>("/api/alarms" + (activeOnly ? "?active=true" : ""),
             r => { if (r.success && r.data != null) onOk(r.data); else onFail(r.message ?? "알람 목록 없음"); }, onFail);
-
-    // 시연용 알람 주기 발생 시작/정지. 성공 시 서버 메시지를 돌려준다.
-    public static IEnumerator StartTrigger(Action<string> onOk, Action<string> onFail) =>
-        ApiClient.Send<ApiResponse<object>>("POST", "/api/alarms", null, r => onOk(r.message), onFail);
-
-    public static IEnumerator StopTrigger(Action<string> onOk, Action<string> onFail) =>
-        ApiClient.Send<ApiResponse<object>>("DELETE", "/api/alarms/active", null, r => onOk(r.message), onFail);
 }
 
 // 설비 정보·센서 - /api/equipment

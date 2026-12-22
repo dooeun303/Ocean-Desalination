@@ -24,7 +24,7 @@ public class RemoteSupportResultPanel : MonoBehaviour
     [SerializeField] float placeDistance = 1.5f; // 통화 종료 시 카메라 앞 몇 m 에 띄울지
 
     [Header("결과 버튼 선택 표시 (라디오)")]
-    [SerializeField] Image[] resultButtonGraphics = new Image[4]; // 해결완료·취소·재지원예정·기타 버튼의 Image (순서대로)
+    [SerializeField] Image[] resultButtonGraphics = new Image[4]; // 해결완료·취소·재지원필요·기타 버튼의 Image (순서대로)
     [SerializeField] Color selectedColor = new Color(0.20f, 0.55f, 0.95f); // 선택된 버튼 색
     [SerializeField] Color normalColor = Color.white;                     // 안 선택된 버튼 색
     [SerializeField] GameObject[] selectedMarks = new GameObject[0];          // (선택) 버튼별 체크 아이콘 등. 버튼 본체 넣지 말 것
@@ -45,7 +45,7 @@ public class RemoteSupportResultPanel : MonoBehaviour
     string serverBaseUrl => ServerConfig.BaseUrl;
 
     static readonly string[] CODES = { "RSUP01", "RSUP02", "RSUP03", "RSUP04" }; // system_code RESP11
-    static readonly string[] LABELS = { "해결 완료", "취소", "재지원 예정", "기타" };
+    static readonly string[] LABELS = { "해결 완료", "취소", "재지원필요", "기타" };
 
     int _sel = -1;
     string _supportCallId;
@@ -108,27 +108,10 @@ public class RemoteSupportResultPanel : MonoBehaviour
         if (recButtonLabel) recButtonLabel.text = "음성 기록 시작";
         foreach (var g in resultButtonGraphics) if (g) g.color = normalColor;
         foreach (var m in selectedMarks) if (m) m.SetActive(false);
-        ApplyVoiceMemoVisibility();
         StopMic(false);
     }
 
-    // 2026-10-21: 결과 저장 패널의 음성 기록(녹음 버튼·상태·음량 막대·예시)을 잠시 끈다. true로 바꾸면 다시 보임.
-    // 끄면 아이템 컨테이너의 "음성 기록" 제목, 음성상태, progress bar, 예시 칸만 숨기고 결과 선택 버튼은 그대로.
-    const bool EnableVoiceMemo = false;
-
-    void ApplyVoiceMemoVisibility()
-    {
-        if (statusText) statusText.transform.parent.gameObject.SetActive(EnableVoiceMemo);   // 음성상태(녹음 버튼 + 상태 문구)
-        if (progressBar) progressBar.transform.parent.gameObject.SetActive(EnableVoiceMemo); // progress bar
-        if (exampleText) exampleText.transform.parent.gameObject.SetActive(EnableVoiceMemo); // 음성기록 예시 칸
-        if (itemContainer)
-        {
-            var title = itemContainer.transform.Find("Text (TMP) (1)"); // "음성 기록" 제목
-            if (title) title.gameObject.SetActive(EnableVoiceMemo);
-        }
-    }
-
-    // ── 버튼 OnClick: 결과 선택 (해결완료→0, 취소→1, 재지원예정→2, 기타→3). 라디오: 1개만 유지 ──
+    // ── 버튼 OnClick: 결과 선택 (해결완료→0, 취소→1, 재지원필요→2, 기타→3). 라디오: 1개만 유지 ──
     public void OnResultButton(int code)
     {
         _sel = Mathf.Clamp(code, 0, 3);
