@@ -9,7 +9,7 @@ using UnityEngine;
 //   Unity.exe -batchmode -quit -projectPath "<MR 프로젝트>" -executeMethod MrTeleportTools.RayReport
 public static class MrTeleportTools
 {
-    const string ScenePath = "Assets/Desalination/Scenes/MR 2.unity";
+    const string ScenePath = "Assets/Desalination/Scenes/MR.unity";
 
     // 눈높이 몇 군데에서 정면/뒤로 레이를 쏴 실제 메시까지 거리를 잰다(씬 전체에 임시 MeshCollider - 저장 안 함).
     public static void RayReport()

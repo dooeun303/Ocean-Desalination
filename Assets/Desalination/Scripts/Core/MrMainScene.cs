@@ -15,7 +15,8 @@ public static class MrMainScene
     {
         SceneManager.sceneLoaded += (scene, mode) =>
         {
-            if (mode == LoadSceneMode.Single && scene.name != LoginSceneName) create();
+            // 에디터에서 이 씬을 열어 둔 채 Play하면 mode가 Single이 아닌 값(4)으로 온다. 그래서 Additive만 뺀다.
+            if (mode != LoadSceneMode.Additive && scene.name != LoginSceneName) create();
         };
     }
 }

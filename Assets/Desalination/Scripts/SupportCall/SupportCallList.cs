@@ -160,6 +160,7 @@ public class SupportCallList : MonoBehaviour
     IEnumerator TeleportThenShowDock(SupportCallData data)
     {
         EquipmentMarker marker = FindEquipmentMarker(data.equipment_id);
+        MrArrivalState.SupportEquipment = marker;
         Transform targetPoint = marker != null ? marker.teleportPoint : null;
 
         if (targetPoint != null && xrRig != null && FadeController.Instance != null)

@@ -26,6 +26,9 @@
 # Recordings can get excessive in size
 /[Rr]ecordings/
 
+# 설비 3D 파일 만들기(EquipmentModelExporter) 결과 - 서버 uploads 폴더로 옮겨 쓴다
+/ExportedModels/
+
 # Uncomment this line if you wish to ignore the asset store tools plugin
 # /[Aa]ssets/AssetStoreTools*
 

@@ -261,7 +261,6 @@ static class MrCallDockPrefabLayout
         CreateEmptyTab(content, "GuideContent");
         CreateShareTab(content, font);
         CreateEmptyTab(content, "ModelContent");
-        CreateEmptyTab(content, "DrawContent");
     }
 
     static void CreateEmptyTab(Transform parent, string name)

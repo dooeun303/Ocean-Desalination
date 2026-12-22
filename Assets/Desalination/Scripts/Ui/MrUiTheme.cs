@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// MR 쪽 HUD 패널들(WorkGuidePanel/LiveDrawOverlay/ModelRotateTestPanel/MrCallDockPanel)이
+// MR 쪽 HUD 패널들(WorkGuidePanel/ModelRotateTestPanel/MrCallDockPanel)이
 // 공통으로 쓰는 색/폰트 팔레트.
 // 2026-09-09: 씬의 "메뉴" 패널(밝은 카드형)과 톤을 맞추기 위해 다크 → 라이트로 재조정.
 // 값(색)만 바꿨고 사용처·구조는 그대로다. 밝은 배경 + 남색 잉크 + 파란 포인트.

@@ -50,7 +50,7 @@ public class WorkGuidePanel : MonoBehaviour
     }
 
     public static WorkGuidePanel Instance;
-    // ModelRotateTestPanel이 현재 단계에 맞춰 3D모델을 펌프/베어링으로 자동 전환하는 데 쓴다.
+    // ModelRotateTestPanel이 현재 단계에 맞춰 3D모델을 설비/부품으로 자동 전환하는 데 쓴다.
     public int StepIndex => stepIndex;
     public int StepCount => steps.Count;
 

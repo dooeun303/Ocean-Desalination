@@ -361,7 +361,7 @@ public class InstructionDrawing : MonoBehaviour,
         if (alertPanel) alertPanel.SetActive(false);
     }
 
-    // 2026-10-20: 이 패널을 다른 씬(MR → MR 2)에서 복사해 오면 씬 밖을 가리키던 alertPanel/alertText가
+    // 2026-10-20: 이 패널을 다른 씬에서 복사해 오면 씬 밖을 가리키던 alertPanel/alertText가
     // 비어서 전송 후 UnassignedReferenceException이 났다(`?.`는 Unity의 "빈 참조"를 못 걸러낸다).
     // 비어 있으면 씬에서 같은 이름의 알림 패널(꺼져 있어도)을 찾아 쓰고, 없으면 알림만 건너뛴다.
     const string AlertPanelName = "화상통화_지시하기_전송 결과";

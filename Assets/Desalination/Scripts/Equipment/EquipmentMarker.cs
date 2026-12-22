@@ -11,6 +11,12 @@ public class EquipmentMarker : MonoBehaviour
     [Header("텔레포트 포인트 설비 앞 위치")]
     public Transform teleportPoint;
 
+    [Header("원격지원 3D 모델 (서버 uploads 폴더의 .glb 파일 이름)")]
+    [Tooltip("이 설비로 원격지원할 때 도크 '3D모델' 탭과 AR에 띄울 모델. 비우면 '3D 모델 없음'으로 표시")]
+    public string modelFileName;
+    [Tooltip("작업 가이드 4·5단계에서 설비 대신 보여줄 부품 모델(펌프의 베어링). 비우면 계속 설비 모델을 보여준다")]
+    public string partModelFileName;
+
     [Header("하이라이트")]
     [Tooltip("외곽선 대상. 비우면 이 마커. 설비 메시가 마커와 다른 오브젝트에 있으면 그 루트를 지정")]
     public Transform highlightTarget;

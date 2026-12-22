@@ -2081,7 +2081,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LoadSceneOnAuthenticated
   qrLoginGate: {fileID: 291462495}
-  nextSceneName: MR 2
+  nextSceneName: MR
 --- !u!1 &1847130516
 GameObject:
   m_ObjectHideFlags: 0

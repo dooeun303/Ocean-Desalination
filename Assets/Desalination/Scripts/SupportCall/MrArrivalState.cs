@@ -20,8 +20,12 @@ public static class MrArrivalState
     // 2026-10-21: 도착한 설비 - MrCallDockPanel이 공정정보 패널을 화상통화 패널 왼쪽에 배치할 때 쓴다.
     public static EquipmentMarker Marker;
 
+    // 지금 지원 중인 설비. 도크 "3D모델" 탭이 어떤 모델을 띄울지 여기서 본다. 설비를 못 찾은 통화면 null.
+    public static EquipmentMarker SupportEquipment;
+
     public static void RestoreArrival()
     {
+        SupportEquipment = null;
         HasDockPose = false; // 통화 끝 - 다음 도착 때 다시 세팅됨
         Marker = null;
         var cb = OnRestore;

@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-// Quest용 APK 커맨드라인 빌드 (에디터 전용). 빌드 설정에서 켜진 씬(MR 2)만 Builds/mr.apk로 만든다.
+// Quest용 APK 커맨드라인 빌드 (에디터 전용). 빌드 설정에서 켜진 씬(LoginScene, MR)만 Builds/mr.apk로 만든다.
 //   Unity.exe -batchmode -quit -projectPath "<MR 프로젝트>" -buildTarget Android -executeMethod MrCommandLineBuild.BuildAndroid -logFile <로그>
 public static class MrCommandLineBuild
 {

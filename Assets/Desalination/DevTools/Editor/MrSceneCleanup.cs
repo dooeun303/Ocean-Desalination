@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// 2026-10-27 프로젝트 정리 ②: MR 2 씬 Hierarchy 정리.
+// 2026-10-27 프로젝트 정리 ②: MR 씬 Hierarchy 정리.
 //  - 스크립트가 지워져 아무 일도 안 하는 컴포넌트(Missing Script) 제거 - ButtonHandler/PanelHandler/CloseButtonHandler/Menu(5f237a5에서 삭제)
 //  - 아무도 참조하지 않는 빈 오브젝트(공정공간/walls (1)) 삭제. 루트 ring은 pump1의 ringAnchor라 pump1 아래로(월드 위치 유지)
 //  - 루트의 이름 없는 GameObject(MrCallDockPanel)를 "MrCallDockPanel"로 바꿔 시스템 아래로
@@ -12,7 +12,7 @@ using UnityEngine;
 //   Unity.exe -batchmode -quit -projectPath "<MR 프로젝트>" -executeMethod MrSceneCleanup.Report
 public static class MrSceneCleanup
 {
-    const string ScenePath = "Assets/Desalination/Scenes/MR 2.unity";
+    const string ScenePath = "Assets/Desalination/Scenes/MR.unity";
 
     public static void Report() => Run(false);
     public static void Apply() => Run(true);

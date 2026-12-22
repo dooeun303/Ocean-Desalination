@@ -12,7 +12,7 @@ public class LoadSceneOnAuthenticated : MonoBehaviour
     [SerializeField] private QrLoginGate qrLoginGate;
 
     [Tooltip("로그인 성공 후 로드할 씬 이름 (Build Settings 에 등록돼 있어야 함)")]
-    [SerializeField] private string nextSceneName = "MR 2";
+    [SerializeField] private string nextSceneName = "MR";
 
     private void OnEnable()
     {
