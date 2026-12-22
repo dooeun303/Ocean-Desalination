@@ -40,12 +40,13 @@ public class WorkGuidePanel : MonoBehaviour
     // MrCallDockPanel 헤더가 그대로 가져다 쓴다. SupportCallList가 수락 시 "설비명 · 작업유형"으로 정한다.
     public static string JobTitle = "작업 가이드";
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Bootstrap()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Bootstrap() => MrMainScene.OnLoaded(Create);
+
+    static void Create()
     {
         var go = new GameObject("WorkGuidePanel");
         go.AddComponent<WorkGuidePanel>();
-        DontDestroyOnLoad(go);
     }
 
     public static WorkGuidePanel Instance;

@@ -20,12 +20,13 @@ public class SupportCallRequestAlert : MonoBehaviour
     const float FadeSeconds = 0.25f;
 
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Bootstrap()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Bootstrap() => MrMainScene.OnLoaded(Create);
+
+    static void Create()
     {
         var go = new GameObject("SupportCallRequestAlert");
         go.AddComponent<SupportCallRequestAlert>();
-        DontDestroyOnLoad(go);
     }
 
     GameObject canvasGo;
@@ -239,7 +240,7 @@ public class SupportCallRequestAlert : MonoBehaviour
         rot = Quaternion.LookRotation(pos - cam.transform.position, Vector3.up);
     }
 
-    // AR 없이 모양/소리 확인 - Play 모드에서 DontDestroyOnLoad의 SupportCallRequestAlert 선택 → 컴포넌트 우클릭.
+    // AR 없이 모양/소리 확인 - Play 모드에서 Hierarchy의 SupportCallRequestAlert 선택 → 컴포넌트 우클릭.
     [ContextMenu("테스트: 원격지원 요청 알림 띄우기")]
     void TestShow()
     {

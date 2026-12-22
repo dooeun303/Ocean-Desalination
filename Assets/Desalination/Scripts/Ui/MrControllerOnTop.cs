@@ -12,13 +12,14 @@ public class MrControllerOnTop : MonoBehaviour
     };
     const float RescanSeconds = 1f;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Bootstrap()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Bootstrap() => MrMainScene.OnLoaded(Create);
+
+    static void Create()
     {
         int layer = LayerMask.NameToLayer("ControllerOnTop");
         if (layer < 0 || GameObject.Find(ControllerPaths[0]) == null) return;
         var go = new GameObject("[MrControllerOnTop]");
-        DontDestroyOnLoad(go);
         go.AddComponent<MrControllerOnTop>().layer = layer;
     }
 

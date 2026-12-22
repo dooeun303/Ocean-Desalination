@@ -11,12 +11,13 @@ public class MrMenuButton : MonoBehaviour
     const string MenuPath = "시스템/XR Interaction Setup/XR Origin (XR Rig)/메뉴";
     const float InViewAngle = 35f; // 시선과 이 각도 안이면 "눈앞에 떠 있다"
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Bootstrap()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Bootstrap() => MrMainScene.OnLoaded(Create);
+
+    static void Create()
     {
         if (GameObject.Find(MenuPath) == null) return; // 메뉴가 없는 씬
         var go = new GameObject("[MrMenuButton]");
-        DontDestroyOnLoad(go);
         go.AddComponent<MrMenuButton>();
     }
 

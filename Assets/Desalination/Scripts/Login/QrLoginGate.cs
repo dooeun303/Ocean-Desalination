@@ -42,6 +42,13 @@ public class QrLoginGate : MonoBehaviour
              "패널 밖(로그인 완료 후에도 보이는 곳)에 배치해서 눌러야 함")]
     [SerializeField] private UnityEngine.UI.Button debugLogoutButton;
 
+#if UNITY_EDITOR
+    [Header("에디터 Play 모드 (실기기엔 미포함)")]
+    [Tooltip("에디터에선 헤드셋 카메라를 쓸 수 없어 QR 스캔 대신 이 값(user_info.user_id)으로 로그인한다. 로그아웃한 뒤에는 L키로 로그인")]
+    [SerializeField] private string editorTestQr = "tech01";
+    private static bool _editorAutoLoginDone; // Play 한 번에 자동 로그인은 처음 한 번만 - 로그아웃 화면을 확인할 수 있게
+#endif
+
     /// <summary>인증 완료 시 1회 호출. 그 뒤 메인 씬/기능을 열어주는 쪽에서 구독.</summary>
     public event Action<AuthApi.UserDto> OnAuthenticated;
 
@@ -53,6 +60,9 @@ public class QrLoginGate : MonoBehaviour
 
     private void Awake()
     {
+#if UNITY_EDITOR
+        if (passthroughCamera != null) passthroughCamera.enabled = false; // 켜 두면 매 프레임 "only supported on Android" 오류
+#endif
         if (debugLoginButton != null)
         {
             debugLoginButton.onClick.AddListener(() =>
@@ -155,6 +165,10 @@ public class QrLoginGate : MonoBehaviour
 
     private void Update()
     {
+#if UNITY_EDITOR
+        var keyboard = UnityEngine.InputSystem.Keyboard.current;
+        if (keyboard != null && keyboard.lKey.wasPressedThisFrame) TryLogin(editorTestQr);
+#endif
         // 카메라가 지금 뭘 찍고 있는지 매 프레임 미리보기에 반영 (텍스처 참조만 갱신하는 거라 가벼움)
         if (cameraPreview == null || passthroughCamera == null || !passthroughCamera.IsPlaying)
         {
@@ -170,6 +184,11 @@ public class QrLoginGate : MonoBehaviour
 
     private void BeginScanning()
     {
+#if UNITY_EDITOR
+        if (_editorAutoLoginDone) { SetStatus("에디터: L키를 누르면 로그인합니다"); return; }
+        _editorAutoLoginDone = true;
+        TryLogin(editorTestQr);
+#else
         if (passthroughCamera == null)
         {
             SetStatus("카메라 미연결 - 인스펙터에서 passthroughCamera 를 확인하세요.");
@@ -187,7 +206,13 @@ public class QrLoginGate : MonoBehaviour
         SetStatus("QR을 바라보세요");
         passthroughCamera.enabled = true;
         _scanRoutine = StartCoroutine(ScanLoop());
+#endif
     }
+
+#if UNITY_EDITOR
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetEditorAutoLogin() => _editorAutoLoginDone = false;
+#endif
 
     // 스캔 루프: Meta SDK 의 PassthroughCameraAccess.GetColors() 는 내부적으로
     //   AsyncGPUReadback.RequestIntoNativeArray(...).WaitForCompletion() 를 써서 메인 스레드를 블로킹한다.

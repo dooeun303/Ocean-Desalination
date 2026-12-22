@@ -46,12 +46,13 @@ public class ModelRotateTestPanel : MonoBehaviour
     const float PointerToleranceRadius = 0.02f; // 베어링처럼 작은 부품 포인팅 보조 SphereCast 반지름
     const float PointerMaxDistance = 10f; // 보조 SphereCast 최대 사거리
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Bootstrap()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Bootstrap() => MrMainScene.OnLoaded(Create);
+
+    static void Create()
     {
         var go = new GameObject("ModelRotateTestPanel");
         go.AddComponent<ModelRotateTestPanel>();
-        DontDestroyOnLoad(go);
     }
 
     GameObject toggleCanvasGo;

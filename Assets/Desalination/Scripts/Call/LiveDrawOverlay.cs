@@ -35,12 +35,13 @@ public class LiveDrawOverlay : MonoBehaviour
         public readonly List<Vector3> points = new List<Vector3>(); // x, y(0..1), 생성시각(Time.time)
     }
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Bootstrap()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Bootstrap() => MrMainScene.OnLoaded(Create);
+
+    static void Create()
     {
         var go = new GameObject("LiveDrawOverlay");
         go.AddComponent<LiveDrawOverlay>();
-        DontDestroyOnLoad(go);
     }
 
     GameObject canvasGo;
@@ -97,7 +98,7 @@ public class LiveDrawOverlay : MonoBehaviour
     // 2026-08-26: 처음엔 drawSurfaceRect를 videoContainer 밑으로 실제 재부모 지정했는데, 통화가
     // 끝나거나 새로 시작될 때 영상 컨테이너의 자식들이 정리되면서(추정) 그 안에 들어가 있던 이
     // 오브젝트까지 같이 파괴돼버렸다(실기 확인: MissingReferenceException, 캔버스도 사라짐).
-    // 그래서 재부모 지정 대신, drawSurfaceRect는 계속 LiveDrawOverlay 자신의(DontDestroyOnLoad)
+    // 그래서 재부모 지정 대신, drawSurfaceRect는 계속 LiveDrawOverlay 자신의
     // 캔버스 밑에 두고 - 매 프레임 videoContainer의 월드 위치/크기를 그대로 따라가게(MatchVideoArea)
     // 만든다. 파괴될 일이 없는 대상을 그냥 "쫓아가기"만 하는 방식이라 안전하다.
     public void SetVideoAreaEmbedParent(RectTransform parent)
@@ -398,7 +399,7 @@ public class LiveDrawOverlay : MonoBehaviour
 }
 
 // DrawSurface 오브젝트에 붙어 포인터 입력을 LiveDrawOverlay로 그대로 전달하는 브릿지.
-// (LiveDrawOverlay 컴포넌트 자신은 DontDestroyOnLoad 루트에 있고, 실제 레이캐스트를 받는 DrawSurface는
+// (LiveDrawOverlay 컴포넌트 자신은 씬 루트에 있고, 실제 레이캐스트를 받는 DrawSurface는
 // 카메라 자식으로 옮겨붙는 별도 오브젝트라 포인터 인터페이스를 분리했다.)
 class DrawInputForwarder : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
 {
