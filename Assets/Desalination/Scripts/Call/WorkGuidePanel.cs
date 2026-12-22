@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 
@@ -43,9 +44,26 @@ public class WorkGuidePanel : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
     {
+        Create();
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    static void Create()
+    {
         var go = new GameObject("WorkGuidePanel");
         go.AddComponent<WorkGuidePanel>();
         DontDestroyOnLoad(go);
+    }
+
+    // 패널 화면은 MR 씬의 도크 안에 들어가 있어서 씬이 바뀌면(로그아웃 → 로그인 → MR) 같이 지워진다.
+    // 그때는 패널을 새로 만든다 - sceneLoaded는 도크의 Start(끼워 넣기)보다 먼저 온다.
+    static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (Instance == null || Instance.canvasGo != null) return;
+        Instance.gameObject.SetActive(false); // 이번 프레임 Update·이벤트부터 멈춤
+        Destroy(Instance.gameObject);
+        Create();
     }
 
     public static WorkGuidePanel Instance;
