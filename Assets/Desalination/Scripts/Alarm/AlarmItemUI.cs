@@ -33,7 +33,7 @@ public class AlarmItemUI : MonoBehaviour
             // [심각도] 설비 이름 - 설명. 안 읽은 알림은 ●, 처리된 알림은 (처리됨)
             string unread = alarm.is_read || !alarm.is_active ? "" : "● ";
             string done = alarm.is_active ? "" : "  (처리됨)";
-            contentText.text = $"{unread}[{AlarmData.SeverityLabel(alarm.severity)}] {alarm.equipment?.name} - {alarm.description}{done}";
+            contentText.text = $"{unread}[{AlarmData.SeverityLabel(alarm.severity)}] {alarm.equipment?.name} - {(string.IsNullOrWhiteSpace(alarm.description) ? AlarmData.CodeLabel(alarm.alarm_code) : alarm.description)}{done}";
 
             
         }

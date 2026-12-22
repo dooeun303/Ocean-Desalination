@@ -23,6 +23,24 @@ public class AlarmData
 
     public static string SeverityLabel(string severity) =>
         severity == "critical" ? "위험" : severity == "warning" ? "경고" : "정보";
+
+    // 알람 코드 → 화면에 보일 이름. DB에 코드 이름 표가 없어서 여기 둔다 - ALM001~005는 서버 trigger_alarm.js의
+    // 정의, REMOTE_INSPECTION_ISSUE는 원격 점검에서 올라오는 알람. 뜻이 정해지지 않은 코드는 "알람(코드)".
+    // (예전엔 상세 화면에 REMOTE_INSPECTION_ISSUE 같은 코드가 그대로 보였다)
+    public static string CodeLabel(string code)
+    {
+        switch (code)
+        {
+            case "ALM001": return "진동 이상";
+            case "ALM002": return "온도 이상";
+            case "ALM003": return "압력 초과";
+            case "ALM004": return "유량 이상";
+            case "ALM005": return "전류 이상";
+            case "REMOTE_INSPECTION_ISSUE": return "원격 점검 이상";
+            case null: case "": return "알람";
+            default: return $"알람({code})";
+        }
+    }
 }
 
 // alarm_log 한 줄 - event_type: triggered / acknowledged / resolved

@@ -99,8 +99,9 @@ public class MrAlarmDetailView : MonoBehaviour
         severityBadge.color = a == null ? MrUiTheme.InkDim
             : a.severity == "critical" ? MrUiTheme.Danger : a.severity == "warning" ? MrUiTheme.Warn : MrUiTheme.Accent;
         equipmentText.text = a?.equipment?.name ?? "";
-        metaText.text = a == null ? "" : $"{a.alarm_code} · {FormatTime(a.triggered_at)} · {(a.is_active ? "활성" : "처리됨")}";
-        descriptionText.text = a?.description ?? "";
+        metaText.text = a == null ? "" : $"{AlarmData.CodeLabel(a.alarm_code)} · {FormatTime(a.triggered_at)} · {(a.is_active ? "활성" : "처리됨")}";
+        // 설명이 빈 알람(원격 점검 이상 등)은 종류 이름이라도 보이게
+        descriptionText.text = a == null ? "" : string.IsNullOrWhiteSpace(a.description) ? AlarmData.CodeLabel(a.alarm_code) : a.description;
         historyText.text = a == null ? "" : History(a);
 
         bool active = a != null && a.is_active;

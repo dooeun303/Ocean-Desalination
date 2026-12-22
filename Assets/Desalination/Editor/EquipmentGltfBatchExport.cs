@@ -16,6 +16,8 @@ using GLTFast.Export;
 //   Unity.exe -batchmode -nographics -projectPath <MR> -executeMethod EquipmentGltfBatchExport.ExportMissing
 // ExportMissing: '원격지원 3D 모델' 칸이 빈 설비만 Exports/equipment_<이름>.glb 로 만들고 칸을 채운 뒤 씬을 저장한다.
 // 설비 오브젝트 아래의 정보 패널(Canvas) 같은 UI는 빼고 메시만 내보낸다.
+// RO막·OARO는 그대로 내보내면 11MB·7MB라 기기에서 느리다 - 서버 uploads엔 삼각형을 줄인 파일을 넣었다:
+//   npx gltfpack@1.3.0 -i equipment_ro.glb -o 줄인.glb -si 0.2 -noq -kn -km   (RO 189k→51k, OARO 104k→31k 삼각형)
 static class EquipmentGltfBatchExport
 {
     const string ScenePath = "Assets/Desalination/Scenes/MR.unity";
