@@ -22,9 +22,14 @@ public class MrLogout : MonoBehaviour
 
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        // 알림영역은 씬 맨 위가 아니라 XR Origin 프리팹 안의 Main Camera 밑에 붙어 있다 - 씬 전체에서 이름으로 찾는다.
         Transform root = null;
         foreach (var go in scene.GetRootGameObjects())
-            if (go.name == RootName) { root = go.transform; break; }
+        {
+            foreach (var t in go.GetComponentsInChildren<Transform>(true))
+                if (t.name == RootName && t.Find(YesPath) != null) { root = t; break; }
+            if (root != null) break;
+        }
         var yes = root != null ? root.Find(YesPath)?.GetComponent<Button>() : null;
         if (yes == null) return; // 로그아웃 확인 창이 없는 씬(로그인 씬 등)
 

@@ -19,6 +19,12 @@ using UnityEngine;
 //   reject_latest      - 가장 최근 대기 지원요청 거절
 //   close              - 화상통화 도크의 닫기(✕) 버튼 (MR이 통화 종료)
 //   status             - 통화 중 여부/현재 통화 id
+//   login [user_id]    - 로그인 씬에서 QR 로그인 (카메라 없이, 기본 tech01)
+//   logout             - 로그아웃 (메뉴 버튼과 같은 경로)
+//   scene              - 지금 씬 이름
+//   buttons [글자]     - 켜진 버튼 경로 목록 ([n]은 씬에 연결된 onClick 개수)
+//   click <경로 끝>    - 켜진 버튼 누르기
+//   texts [경로 일부]  - 켜진 글자 내용
 //
 // 실제 버튼과 같은 private 메서드(SupportCallList.OnAcceptClicked 등)를 리플렉션으로 부른다 - 그래서 버튼을
 // 눌렀을 때와 같은 코드 경로를 탄다(통화 중 수락 차단, 텔레포트, 도크 표시 등 포함).
@@ -30,6 +36,14 @@ public static class MrTestBridge
     public static void PlayMr2()
     {
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Desalination/Scenes/MR.unity");
+        EditorApplication.isPlaying = true;
+    }
+
+    // 로그인 씬부터 Play - 실제 앱과 같은 순서(로그인 → MR)로 확인할 때.
+    //   Unity.exe -projectPath "<MR 프로젝트>" -executeMethod MrTestBridge.PlayLogin
+    public static void PlayLogin()
+    {
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Desalination/Scenes/LoginScene.unity");
         EditorApplication.isPlaying = true;
     }
 
@@ -137,6 +151,64 @@ public static class MrTestBridge
             case "shot": // Game 뷰 스크린샷 → Temp/mr_shot.png
                 ScreenCapture.CaptureScreenshot(Path.Combine(Directory.GetCurrentDirectory(), "Temp", "mr_shot.png"));
                 return "스크린샷 저장 요청";
+            case "login": // 로그인 씬의 QR 로그인을 카메라 없이 실행 (QR에 찍힌 값을 그대로 보낸 것과 같은 경로) - 인자: user_id
+            {
+                var gate = UnityEngine.Object.FindFirstObjectByType<QrLoginGate>();
+                if (gate == null) return "QrLoginGate 없음 (로그인 씬이 아님)";
+                Call(gate, "TryLogin", arg ?? "tech01");
+                return "QR 로그인 요청: " + (arg ?? "tech01");
+            }
+            case "logout": // 메뉴의 로그아웃 버튼과 같은 경로
+            {
+                var lo = UnityEngine.Object.FindFirstObjectByType<MrLogout>(FindObjectsInactive.Include);
+                if (lo == null) return "MrLogout 없음";
+                lo.Logout();
+                return "로그아웃 실행";
+            }
+            case "scene":
+                return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            case "buttons": // 지금 화면에 켜져 있는 버튼 목록 (인자가 있으면 이름/경로에 그 글자가 들어간 것만)
+            {
+                var bs = UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+                    .Where(b => b.isActiveAndEnabled && (arg == null || PathOf(b.transform).Contains(arg)))
+                    .Select(b => $"{PathOf(b.transform)} [{b.onClick.GetPersistentEventCount()}]{(b.interactable ? "" : " (비활성)")}");
+                return string.Join(" || ", bs);
+            }
+            case "click": // 켜져 있는 버튼을 경로 끝부분(또는 이름)으로 찾아 누름 - 버튼 클릭과 같은 onClick 실행
+            {
+                // 같은 이름이 여러 개면 끝에 #번호(화면 위→아래 순서, 0부터)를 붙인다. 예: click 알람한개(Clone)#0
+                string key = arg ?? "\u0000";
+                int pick = -1, hash = key.LastIndexOf('#');
+                if (hash > 0 && int.TryParse(key.Substring(hash + 1), out pick)) key = key.Substring(0, hash);
+                var b = UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+                    .Where(x => x.isActiveAndEnabled && PathOf(x.transform).EndsWith(key))
+                    .OrderByDescending(x => x.transform.position.y).ToList();
+                if (b.Count == 0) return "켜진 버튼 없음: " + arg;
+                if (pick < 0 && b.Count > 1) return "여러 개(#번호 필요): " + b.Count + "개";
+                var target = b[Mathf.Clamp(pick < 0 ? 0 : pick, 0, b.Count - 1)];
+                target.onClick.Invoke();
+                return "클릭: " + PathOf(target.transform);
+            }
+            case "texts": // 켜져 있는 글자(TMP/Text) 중 인자 경로 아래 것들
+            {
+                var ts = UnityEngine.Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None)
+                    .Where(t => t.isActiveAndEnabled && !string.IsNullOrWhiteSpace(t.text) && (arg == null || PathOf(t.transform).Contains(arg)))
+                    .Select(t => t.text.Replace("\n", " / "));
+                return string.Join(" | ", ts);
+            }
+            case "model": // 도크 3D 모델(MRSupportModel)의 위치·크기·재질 - 화면에 안 보일 때 원인 찾기용
+            {
+                var m = GameObject.Find("MRSupportModel");
+                if (m == null) return "MRSupportModel 없음";
+                var cam = Camera.main;
+                var rs = m.GetComponentsInChildren<Renderer>();
+                var b = rs.Length > 0 ? rs[0].bounds : new Bounds(m.transform.position, Vector3.zero);
+                foreach (var r in rs) b.Encapsulate(r.bounds);
+                string mats = string.Join(", ", rs.SelectMany(r => r.sharedMaterials).Where(x => x != null).Take(4)
+                    .Select(x => $"{x.shader.name} color={(x.HasProperty("_BaseColor") ? x.GetColor("_BaseColor") : x.HasProperty("_Color") ? x.color : Color.clear)} queue={x.renderQueue}"));
+                return $"parent={(m.transform.parent != null ? m.transform.parent.name : "-")} 카메라거리={(cam != null ? Vector3.Distance(cam.transform.position, b.center) : -1):F2}m " +
+                       $"크기={b.size} 렌더러={rs.Length} 켜짐={m.activeInHierarchy} layer={LayerMask.LayerToName(m.layer)} 재질: {mats}";
+            }
             case "status":
                 return $"IsInCall={MrCallDockPanel.IsInCall} CurrentSupportCallId={VideoCallSignalingMR.CurrentSupportCallId ?? "-"}";
             default:
@@ -168,6 +240,8 @@ public static class MrTestBridge
         Call(list, method, data);
         return $"{method} 실행: {data.id} ({data.equipment_name ?? "설비 미지정"})";
     }
+
+    static string PathOf(Transform t) => t.parent == null ? t.name : PathOf(t.parent) + "/" + t.name;
 
     static void Call(object target, string method, params object[] args)
     {
