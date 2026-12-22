@@ -209,6 +209,22 @@ public static class MrTestBridge
                 return $"parent={(m.transform.parent != null ? m.transform.parent.name : "-")} 카메라거리={(cam != null ? Vector3.Distance(cam.transform.position, b.center) : -1):F2}m " +
                        $"크기={b.size} 렌더러={rs.Length} 켜짐={m.activeInHierarchy} layer={LayerMask.LayerToName(m.layer)} 재질: {mats}";
             }
+            case "rotate": // 도크 3D 모델 돌리기 - 인자: up|down|left|right [도, 기본 45]. 에디터 W/S/A/D와 같은 축·방향
+            {
+                var m = GameObject.Find("MRSupportModel");
+                if (m == null) return "MRSupportModel 없음";
+                var rp = (arg ?? "").Split(' ');
+                float deg = rp.Length > 1 && float.TryParse(rp[1], out var d) ? d : 45f;
+                switch (rp[0])
+                {
+                    case "up": m.transform.Rotate(Vector3.right, deg, Space.World); break;     // W
+                    case "down": m.transform.Rotate(Vector3.right, -deg, Space.World); break;  // S
+                    case "right": m.transform.Rotate(Vector3.up, -deg, Space.World); break;    // D
+                    case "left": m.transform.Rotate(Vector3.up, deg, Space.World); break;      // A
+                    default: return "인자: up|down|left|right [도]";
+                }
+                return "MR 모델 회전 → " + m.transform.rotation.eulerAngles;
+            }
             case "status":
                 return $"IsInCall={MrCallDockPanel.IsInCall} CurrentSupportCallId={VideoCallSignalingMR.CurrentSupportCallId ?? "-"}";
             default:
