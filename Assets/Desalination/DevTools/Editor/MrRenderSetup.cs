@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-// 2026-10-27: "원격지원 패널이 설비에 가려져 안 보인다" - 패널을 설비보다 항상 앞에 그리기 위한 1회성 설정.
+// 원격지원 패널이 설비에 가려지지 않도록 항상 앞에 그리기 위한 1회성 설정.
 //  1) 레이어 "UIOnTop" 추가
 //  2) URP 렌더러(Mobile=Quest, PC=에디터)에 RenderObjects 기능 추가: 이 레이어를 투명 오브젝트 다음에 깊이 비교 없이(Always) 그린다
 //  3) 기본 불투명/투명 패스에서는 이 레이어를 빼서 두 번 그리지 않게 한다

@@ -85,9 +85,7 @@ public class ModelRotateTestPanel : MonoBehaviour
     {
         Instance = this;
         BuildToggleUI();
-        // 2026-08-24: "화상통화 시작 전부터 토글 버튼이 항상 떠 있음" 피드백 - 원래는 이 스크립트만
-        // WorkGuidePanel과 달리 통화 상태를 구독하지 않아서 앱 시작부터 계속 떠
-        // 있었다. 나머지 두 패널과 동일하게 OnCallAccepted/OnCallEnded에 맞춰 켜고 끈다.
+        // 다른 두 패널과 같이 OnCallAccepted/OnCallEnded에 맞춰 켜고 끈다(통화 전에는 보이지 않음).
         toggleCanvasGo.SetActive(false);
     }
 
@@ -194,9 +192,8 @@ public class ModelRotateTestPanel : MonoBehaviour
         DestroyCurrentModel();
 
         var root = new GameObject("MRRotateTestModel");
-        // 2026-08-24: "AR처럼 모델도 박스 안에 있어야 한다" 피드백 - 도크 "3D모델" 탭에 임베드된
-        // 경우엔 그 박스 안(controlsEmbedParent 기준 로컬좌표)에 두고, 임베드 안 된 경우(다른 씬)엔
-        // 기존처럼 카메라 앞 1m에 띄운다(손을 뻗어 잡을 수 있는 거리).
+        // 도크 "3D모델" 탭에 임베드된 경우엔 그 박스 안(controlsEmbedParent 기준 로컬좌표)에 두고,
+        // 임베드 안 된 경우(다른 씬)엔 카메라 앞 1m에 띄운다(손을 뻗어 잡을 수 있는 거리).
         if (controlsEmbedParent != null)
         {
             root.transform.SetParent(controlsEmbedParent, false);
@@ -229,23 +226,17 @@ public class ModelRotateTestPanel : MonoBehaviour
         currentGltf = gltf;
         currentModelUrl = loadUrl;
         NormalizeScale(modelRoot);
-        // 2026-08-26: "3D모델 눌러도 안 보인다" 실기 확인 - NormalizeScale은 Renderer.bounds(월드
-        // 공간)로 재는데, 이 시점엔 modelRoot가 이미 controlsEmbedParent 밑에 들어가 있어서
-        // bounds 자체가 부모의 HudScale(0.0015)까지 이미 반영된 상태다. 즉 TargetSize/maxDim
-        // 계산만으로 이미 부모 스케일이 자동으로 상쇄돼 정확히 TargetSize 크기가 나온다.
-        // 그런데 예전엔 여기서 lossyScale로 한 번 더 나눠서 "이중 보정"을 했었다 - 그 결과 부모
-        // 스케일의 역수(1/0.0015 ≈ 667배)만큼 모델이 실제보다 훨씬 커져서, 카메라가 모델 속에
-        // 파묻혀 아무것도 안 보이는 상태였다(콜라이더는 존재해서 "레이 인터랙터 찾음" 로그는 정상
-        // 출력됐음). AR쪽 NormalizeAndCenter도 이런 추가 보정이 없다 - 그냥 지운다.
+        // NormalizeScale은 Renderer.bounds(월드 공간)로 재고, 이 시점의 modelRoot는 이미 controlsEmbedParent
+        // 밑에 있어 bounds에 부모의 HudScale(0.0015)이 반영돼 있다. TargetSize/maxDim만으로 크기가 맞으므로
+        // lossyScale로 한 번 더 나누지 않는다 - 나누면 모델이 약 667배 커져 카메라가 모델 안에 들어간다.
         modelRadius = MeasureRadius(modelRoot);
         SetupGrabInteraction(modelRoot);
         if (controlsEmbedParent != null) DrawOverDock(modelRoot);
         KeepInDockSlot();
         loadInFlight = false;
 
-        // "MR에서 3D 모델을 열면 AR에도 같은 모델이 떠야 한다" - 실제로 열렸을 때만 보낸다
-        // (embed된 탭이 지금 화면에 보이는 상태일 때만 - 안 그러면 탭 전환 중 잠깐 열렸다 닫히는
-        // 걸로 오인해서 AR에 안 보이는 채로 열렸다는 신호를 보낼 수 있음).
+        // MR에서 모델을 열면 AR에도 같은 모델을 띄운다. 탭이 화면에 보일 때만 보낸다(탭 전환 중 잠깐
+        // 열렸다 닫히는 것을 열림으로 보내지 않기 위함).
         lastEmbedVisible = controlsEmbedParent == null || controlsEmbedParent.gameObject.activeInHierarchy;
         if (lastEmbedVisible)
             VideoCallSignalingMR.Instance?.SendModelView(true, currentModelUrl); // 실제로 로드한 URL그대로
@@ -375,17 +366,12 @@ public class ModelRotateTestPanel : MonoBehaviour
             $"메시 콜라이더 {pointColliders.Count}개 생성");
     }
 
-    // 화면에 보이는 실제 마커 크기 목표(TargetSize의 5%) - modelRoot 로컬(원본) 단위 고정값을
-    // 썼더니, 컨트롤러처럼 원본이 작은 모델에서는 확대 배율(S=TargetSize/원본최대치수)이 펌프보다
-    // 훨씬 커서 마커가 모델을 거의 뒤덮을 만큼 커져버렸다(실기 확인: "빨간 원이 너무 크게 나와" -
-    // 컨트롤러로 모델을 바꾼 뒤에 나타남, AR쪽도 동일하게 고침). modelRoot.localScale로 나눠서
-    // 항상 "실제 보이는 크기" 기준으로 계산하면 원본 모델이 뭐든 마커 크기가 일정하게 유지된다.
+    // 화면에 보이는 마커 크기 목표(TargetSize의 5%). modelRoot 로컬 단위의 고정값을 쓰면 원본이 작은
+    // 모델일수록 확대 배율이 커져 마커가 모델을 덮는다. modelRoot의 배율로 나눠 실제 보이는 크기
+    // 기준으로 계산하면 모델이 바뀌어도 마커 크기가 일정하다.
     const float MarkerWorldRadius = TargetSize * 0.05f;
-    // localScale이 아니라 lossyScale(월드 기준 최종 배율)로 나눠야 한다 - modelRoot는 도크(부모)
-    // 스케일까지 겹쳐 있어서 localScale만으로는 실제 월드 크기를 못 구한다. 예전엔 NormalizeScale의
-    // "이중 보정" 버그 때문에 localScale이 우연히 아주 큰 값이라 이 나눗셈이 그럭저럭 비슷하게
-    // 맞아떨어졌는데, 그 버그를 고치고 나니 이 마커만 실제로는 안 보일 만큼 작아졌다(실기 확인:
-    // "빨간 포인터가 안 보여").
+    // localScale이 아니라 lossyScale(월드 기준 최종 배율)로 나눠야 한다 - modelRoot는 도크(부모) 스케일까지
+    // 겹쳐 있어서 localScale로 나누면 마커가 보이지 않을 만큼 작아진다.
     float MarkerLocalRadius => MarkerWorldRadius / Mathf.Max(0.0001f, modelRoot.transform.lossyScale.x);
 
     // 가리킨 지점에 뜨는 빨간 구 마커 - modelRoot의 자식으로 붙여서
@@ -426,11 +412,9 @@ public class ModelRotateTestPanel : MonoBehaviour
 
             bool hitFound = ray.TryGetCurrent3DRaycastHit(out var hit) && pointColliders.Contains(hit.collider);
 
-            // 2026-08-26: "베어링은 포인터가 간헐적으로만 뜸" - 베어링처럼 작고 얇은 부품(볼/링)은
-            // 씬 공용 XRRayInteractor의 얇은 직선 레이로는 살짝만 빗나가도 못 맞춘다. 그 인터랙터
-            // 자체의 레이캐스트 설정(다른 잡기/UI 클릭에도 영향을 줌)은 안 건드리고, 이 모델의
-            // 콜라이더(pointColliders)만 대상으로 두꺼운 SphereCast를 보조로 한 번 더 쏴서
-            // 관용도를 넓힌다 - 원래 레이가 이미 맞혔으면 이 보조 캐스트는 안 돈다(성능 절약).
+            // 베어링처럼 작고 얇은 부품은 XRRayInteractor의 얇은 직선 레이로 맞추기 어렵다. 인터랙터 설정은 다른
+            // 잡기/UI 클릭에도 영향을 주므로 그대로 두고, 이 모델의 콜라이더(pointColliders)만 대상으로 두꺼운
+            // SphereCast를 보조로 쏜다. 원래 레이가 이미 맞혔으면 보조 캐스트는 돌지 않는다.
             if (!hitFound)
             {
                 ray.GetLineOriginAndDirection(out var origin, out var direction);
@@ -496,10 +480,8 @@ public class ModelRotateTestPanel : MonoBehaviour
             toggleCanvasGo.transform.localScale = Vector3.one * MrUiTheme.HudScale;
         }
 
-        // "MR이 3D모델 탭을 벗어나면 AR에서도 없어져야 한다" - 3D모델 탭이 안 보이는 동안엔(다른
-        // 탭 선택 등) modelContent가 SetActive(false)돼서 modelRoot도 같이 안 보이게 되는데, 그
-        // 시점을 감지해서 AR에도 닫힘/다시 열림을 알려준다. MR 쪽 modelActive 자체(닫기 버튼)는
-        // 안 건드리고, 화면에 보이는지 여부만 AR로 중계한다.
+        // 3D모델 탭이 가려지면(다른 탭 선택 등) modelContent가 꺼져 modelRoot도 보이지 않는다. 그 시점을 감지해
+        // AR에 닫힘/다시 열림을 알린다. MR의 modelActive(닫기 버튼 상태)는 바꾸지 않는다.
         if (modelActive && controlsEmbedParent != null)
         {
             bool nowVisible = controlsEmbedParent.gameObject.activeInHierarchy;

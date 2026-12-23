@@ -1,15 +1,15 @@
 using System.Collections;
 using UnityEngine;
 
-// 지원요청 수락 → 설비 앞 텔레포트 → 페이드 인 직후, 카메라가 설비 앞에 "이쁘게 자리잡는" 짧은 모션.
+// 지원요청 수락 → 설비 앞 텔레포트 → 페이드 인 직후, 카메라가 설비 앞에 자리잡는 짧은 모션.
 // XR Rig(플레이어 위치)는 그대로 두고 카메라의 로컬 트랜스폼만 살짝 뒤/위에서 시작해 제자리로 이즈인.
 //
 // ※ Main Camera 자체엔 보통 TrackedPoseDriver가 있어서(XRI 스타터셋) 매 프레임 로컬 포즈를
-//   덮어쓴다 - 여기에 붙이면 모션이 안 보인다.
-//   → XRI 기준: "XR Origin (XR Rig) / Camera Offset" (Main Camera의 부모) 에 붙일 것.
-//     Camera Offset은 트래킹이 안 걸려서 안전하고, 헤드 트래킹과 자연스럽게 합성된다.
-//   SupportCallList는 Camera.main.GetComponentInParent<CameraArrivalMotion>() 로 찾으므로
-//   부모(Camera Offset)에 있어도 자동 연결된다.
+// 덮어쓴다 - 여기에 붙이면 모션이 안 보인다.
+// → XRI 기준: "XR Origin (XR Rig) / Camera Offset" (Main Camera의 부모) 에 붙일 것.
+// Camera Offset은 트래킹이 안 걸려서 안전하고, 헤드 트래킹과 자연스럽게 합성된다.
+// SupportCallList는 Camera.main.GetComponentInParent<CameraArrivalMotion>() 로 찾으므로
+// 부모(Camera Offset)에 있어도 자동 연결된다.
 public class CameraArrivalMotion : MonoBehaviour
 {
     [SerializeField] float duration = 3.8f;
@@ -40,9 +40,8 @@ public class CameraArrivalMotion : MonoBehaviour
 
     IEnumerator Settle()
     {
-        // 2026-10-20: "회전하니까 사선으로 움직여" - 예전엔 XR Rig의 앞뒤로 당기고 Camera Offset을 숙였는데,
-        // 헤드셋 사용자가 고개를 조금만 돌려도 그 축이 시선과 어긋나 비스듬히 미끄러지고 기울어 보였다.
-        // 이제 회전은 하지 않고, 지금 실제 시선(수평)의 정반대 방향으로 물러났다가 똑바로 다가온다.
+        // 회전은 하지 않고, 현재 시선(수평)의 정반대 방향으로 물러났다가 똑바로 다가온다. XR Rig의 앞뒤 축으로
+        // 움직이면 고개를 돌린 상태에서 시선과 어긋나 비스듬히 미끄러져 보인다.
         Quaternion endRot = _restRot * Quaternion.Euler(endLookDownDeg, 0f, 0f);
         Vector3 startPos = _restPos + LocalBackAndUp();
         transform.localRotation = endRot;

@@ -6,7 +6,7 @@ using Newtonsoft.Json;
 
 // ─────────────────────────────────────────────────────────────
 // 화상통화 요청/수신 웹소켓 스크립트 (MR)
-// AlarmWebSocket.cs 와 동일한 방식으로 서버(ws://192.168.0.66:3000)에 연결하고,
+// AlarmWebSocket.cs 와 동일한 방식으로 서버(ws://192.168.0.50:3000)에 연결하고,
 // 화상통화·작업 진행·실시간 지시 메시지를 주고받는다(종류는 WsMessageType).
 // ─────────────────────────────────────────────────────────────
 public class VideoCallSignalingMR : MonoBehaviour
@@ -23,8 +23,8 @@ public class VideoCallSignalingMR : MonoBehaviour
     // AR이 거는 지원 요청(SupportCallListPanel)을 MR에서 수락했을 때도 MrCallDockPanel 등
     // 기존 OnCallAccepted 구독자가 똑같이 반응하도록, 이 통로로 같은 이벤트를 대신 발화해준다.
     // event는 선언한 클래스 밖에서 직접 Invoke할 수 없어서 이 public 메서드로 감싼다.
-    // 2026-08-26: "도크 닫기 버튼 누르면 통화 종료" 요청 대응으로 callId도 같이 기억해둔다 -
-    // support_call.js REST(/end)를 호출하려면 channelName이 아니라 remote_support 테이블의 id가 필요.
+    // 도크를 닫을 때 통화를 종료(support_call.js의 /end)하려면 channelName이 아니라 remote_support의 id가
+    // 필요하므로 callId도 함께 기억한다.
     public static string CurrentSupportCallId { get; private set; }
     public static void RaiseCallAccepted(string channelName, string callId = null)
     {
@@ -157,15 +157,12 @@ public class VideoCallSignalingMR : MonoBehaviour
     }
 
     // ─────────────────────────────────────────────
-    // 작업 가이드 단계 수신 (2026-08-26: "AR이 넘기면 MR이 자동으로 따라가야 함, MR 이전/다음/
-    // 완료 버튼은 필요없어" - 예전엔 MR이 SendGuideStep()으로 AR에 보내던 방향이었는데 반대로
-    // 바꿨다. AR쪽 InmoVideoCallSignaling.SendGuideStepControl()이 보낸 걸 WorkGuidePanel이
-    // 구독해서 그대로 따라간다.)
+    // 작업 가이드 단계 수신. AR InmoVideoCallSignaling.SendGuideStepControl()이 보낸 단계를
+    // WorkGuidePanel이 구독해서 그대로 따라간다.
     // ─────────────────────────────────────────────
     public static event Action<int, int> OnGuideStepControlReceived; // (stepIndex 1-based, stepCount)
 
-    // 2026-08-26: "AR에서 저장 완료하면 MR도 진행 패널을 종료하고 설비 깜빡임도 사라져야 해" -
-    // 통화 상태와 무관하게 항상 오는 신호라 통화 이벤트와 별개로 둔다.
+    // AR의 결과 저장 완료 신호. 통화 상태와 무관하게 오므로 통화 이벤트와 별개로 둔다.
     public static event Action OnMaintenanceComplete;
 
     // 2026-10-20: AR이 원격지원을 요청하면 서버가 { type: "support_call_request", id } 를 MR에 보낸다 -

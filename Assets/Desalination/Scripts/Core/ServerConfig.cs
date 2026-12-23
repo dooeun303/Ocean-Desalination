@@ -9,7 +9,7 @@ public static class ServerConfig
     {
         /// <summary>내 PC에서 백엔드 서버 + 로컬 DB 실행 (에디터 Play 테스트용)</summary>
         Local,
-        /// <summary>회사 서버 192.168.0.66</summary>
+        /// <summary>회사 서버 192.168.0.50</summary>
         Company,
     }
 

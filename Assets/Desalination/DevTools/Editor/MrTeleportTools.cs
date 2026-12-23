@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// 2026-10-27: 설비별 원격지원 텔레포트 지점 점검/보정 - "설비에 너무 붙어서 패널이 가려진다".
+// 설비별 원격지원 텔레포트 지점 점검/보정. 지점이 설비에 너무 가까우면 패널이 설비에 가려진다.
 // RayReport: 설비마다 텔레포트 지점의 눈높이에서 정면/뒤로 실제 메시까지 거리를 로그로 남긴다.
 // PushBack: PushBackPlan의 지점만 바라보는 반대 방향으로 물려 씬을 저장한다.
 //   Unity.exe -batchmode -quit -projectPath "<MR 프로젝트>" -executeMethod MrTeleportTools.RayReport
@@ -70,10 +70,10 @@ public static class MrTeleportTools
             Debug.Log($"[Detail] 마커 {Path(m.transform)} tp={(m.teleportPoint ? Path(m.teleportPoint) : "-")} highlight={(m.highlightTarget ? Path(m.highlightTarget) : "-")} ring={(m.ringAnchor ? m.ringAnchor.name : "-")} comps={string.Join(",", m.GetComponents<Component>().Select(c => c.GetType().Name))}");
     }
 
-    // 2026-10-27: "ERD와 NF 설비에도 다른 설비처럼 공정정보 패널을 붙여줘"
+    // ERD와 NF 설비에 공정정보 패널을 붙인다.
     //  - 2.ERD: 공정정보조회 패널 프리팹을 기존(옛 구성, 꺼져 있음) ERD패널 자리에 붙이고 EquipmentPanel 추가.
     //    EquipmentPanel은 첫 번째 Canvas를 쓰므로 새 패널을 첫 자식으로 둔다.
-    //  - 6. NF: 자식 NF막과 같은 설비 id·텔레포트 지점의 중복 마커라 먼저 찾히면서 패널을 못 찾았다 → 중복 마커만 삭제.
+    //  - 6. NF: 자식 NF막과 같은 설비 id·텔레포트 지점의 중복 마커라 먼저 찾히면서 패널을 못 찾는다 → 중복 마커만 삭제.
     public static void AttachErdNfPanels()
     {
         var scene = EditorSceneManager.OpenScene(ScenePath);
@@ -137,7 +137,7 @@ public static class MrTeleportTools
         }
     }
 
-    // 2026-10-27: "erd도 해줘" - 다른 설비처럼 ERD를 컨트롤러로 선택하면 공정정보 패널이 뜨게.
+    // ERD를 컨트롤러로 선택하면 공정정보 패널이 뜨게 한다.
     // 다른 설비와 같은 구성: 설비 크기의 BoxCollider + XRSimpleInteractable, First Select Entered에
     // EquipmentPanel.OnSelected → 패널 SetActive(true) (→ 안내 문구가 있으면 SetActive(false)).
     public static void AttachErdInteract()

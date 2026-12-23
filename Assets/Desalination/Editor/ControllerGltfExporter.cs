@@ -2,10 +2,8 @@ using UnityEditor;
 using UnityEngine;
 using GLTFast.Export;
 
-// "건전지 교체" 데모 시나리오용 - 펌프 대신 실제 컨트롤러 모델을 쓰고 싶다는 요청으로 추가.
-// 씬에 컨트롤러가 배치돼있지 않아서(XR Interaction Toolkit 샘플 프리팹만 있음, MR.unity에는 없음)
-// PumpGltfExporter.cs처럼 Hierarchy에서 직접 선택하게 하는 대신, 프리팹을 코드로 바로 불러와
-// 임시로 인스턴스화한 뒤 내보내고 지운다 - 씬을 건드릴 필요가 없다.
+// 컨트롤러 모델을 GLB로 내보낸다. MR 씬에는 컨트롤러가 배치돼 있지 않으므로 PumpGltfExporter.cs처럼
+// Hierarchy에서 선택하는 대신, 프리팹을 임시로 인스턴스화해 내보낸 뒤 지운다.
 static class ControllerGltfExporter
 {
     // Assets/Samples/XR Interaction Toolkit/2.5.4/Starter Assets/Prefabs/Controllers/XR Controller Right.prefab

@@ -9,7 +9,7 @@ using UnityEditor;
 using UnityEngine;
 
 // 실기기 테스트 보조 (에디터 전용 - 빌드에 안 들어감).
-// MR을 에디터 Play로 돌리면서 VR 패널을 손으로 누르지 않고도, 바깥(스크립트/Claude)에서 같은 버튼 동작을
+// MR을 에디터 Play로 돌리면서 VR 패널을 손으로 누르지 않고도, 바깥 스크립트에서 같은 버튼 동작을
 // 실행하게 해준다. Play 중에 프로젝트의 Temp/mr_test_cmd.txt 에 명령 한 줄을 쓰면 0.5초 안에 읽어서 실행하고
 // 파일을 지운다. 결과는 Console([MrTestBridge])과 Temp/mr_test_result.txt 에 남는다.
 //

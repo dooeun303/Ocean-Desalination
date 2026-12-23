@@ -4,13 +4,12 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 
-// 2026-10-20: "AR에서 MR로 원격지원 요청이 오면 MR에 알림만 띄우고 3초 후 사라지게. 사용자는 그걸 보고
-// 메뉴에 들어가서 직접 원격지원을 확인할 거야" - 서버(support_call.js POST)가 MR에 보내는
+// AR의 원격지원 요청을 눈앞에 3초간 알린다. 서버(support_call.js POST)가 MR에 보내는
 // { type: "support_call_request", id }를 VideoCallSignalingMR이 넘겨주면, 요청 상세(GET /api/support-calls/{id})로
-// 요청자·설비를 채워 눈앞에 짧게 띄우고 알림음을 한 번 울린다. 버튼 없음 - 수락/거절은 원격지원 목록에서.
+// 요청자·설비를 채워 짧게 띄우고 알림음을 한 번 울린다. 버튼 없음 - 수락/거절은 원격지원 목록에서.
 // 씬에 따로 붙일 필요 없음(다른 MR HUD 패널처럼 스스로 생성).
-// 2026-10-26: "모든 알림을 이 방식으로" - 고장예지 알람(AlarmUI)도 같은 모양으로 띄운다. 알람은 버튼(설비로 이동/닫기)이
-// 있어서 ShowAction으로 띄우고, 누를 때까지 그 자리에 떠 있다(3초 알림이 그 사이에 오면 끝난 뒤 다시 보여줌).
+// 고장예지 알람(AlarmUI)도 같은 모양으로 띄운다. 알람은 버튼(설비로 이동/닫기)이 있어서 ShowAction으로
+// 띄우고, 누를 때까지 그 자리에 떠 있다(3초 알림이 그 사이에 오면 끝난 뒤 다시 보여줌).
 public class SupportCallRequestAlert : MonoBehaviour
 {
     const float PanelWidth = 620f;

@@ -25,18 +25,17 @@ public class SupportCallList : MonoBehaviour
     public TMP_Text pageText;
     public int itemsPerPage = 5;
 
-    // 2026-08-26: "지원요청 수락하면 해당 설비의 디지털 트윈 앞으로 텔레포트한 이후에 지원요청
-    // 패널이 떠야 함" - MaintenancePopup.cs의 MoveToEquipment()와 동일한 EquipmentMarker/
-    // FadeController 조합을 그대로 재사용한다.
+    // 지원요청을 수락하면 해당 설비 앞으로 텔레포트한 뒤 지원요청 패널을 띄운다. MaintenancePopup.cs의
+    // MoveToEquipment()와 같은 EquipmentMarker/FadeController 조합을 쓴다.
     [Header("텔레포트 (디지털 트윈 이동)")]
     public Transform xrRig;
 
-    [Header("도착 연출 (2026-09-03)")]
+    [Header("도착 연출")]
     [Tooltip("비우면 Camera.main 에서 CameraArrivalMotion 을 찾는다")]
     public CameraArrivalMotion arrivalCamera;
     [Tooltip("수락 시 끌 오브젝트(메뉴 등). 통화 종료 시 자동으로 다시 켜진다")]
     public GameObject[] hideOnArrival;
-    // 2026-10-20: 통화 중 이동 잠금(disableDuringCall) 제거 - "그냥 움직일래". 도착 후에도 자유롭게 이동.
+    // 통화 중에도 이동을 잠그지 않는다.
     [Tooltip("도착 연출 테스트(우클릭 메뉴) 대상. 비우면 씬의 첫 EquipmentMarker")]
     public EquipmentMarker testTargetMarker;
 
@@ -153,10 +152,9 @@ public class SupportCallList : MonoBehaviour
 
     }
 
-    // 해당 설비의 EquipmentMarker(디지털 트윈)를 찾아 그 앞으로 페이드+텔레포트한 뒤에야
-    // MrCallDockPanel 등 OnCallAccepted 구독자를 발화시킨다 - "텔레포트한 이후에 패널이 떠야
-    // 한다"는 요청이라, 화면이 완전히 어두워진 시점(onMidpoint)에서 위치도 옮기고 패널도 같이
-    // 띄운다(MaintenancePopup.MoveToEquipment()와 동일한 패턴).
+    // 해당 설비의 EquipmentMarker를 찾아 페이드+텔레포트한 뒤 MrCallDockPanel 등 OnCallAccepted 구독자를
+    // 발화시킨다. 화면이 완전히 어두워진 시점(onMidpoint)에 위치를 옮기고 패널도 함께 띄운다
+    // (MaintenancePopup.MoveToEquipment()와 같은 방식).
     IEnumerator TeleportThenShowDock(SupportCallData data)
     {
         EquipmentMarker marker = FindEquipmentMarker(data.equipment_id);

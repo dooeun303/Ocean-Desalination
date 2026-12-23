@@ -61,9 +61,8 @@ public class InstructionDrawing : MonoBehaviour,
         sendButton?.onClick.AddListener(OnSend);
         cancelButton?.onClick.AddListener(OnCancel);
 
-        // 2026-10-21: "지시하기를 두 번 눌러야 뜬다" - 이 컴포넌트가 꺼진 패널 자신에 붙어 있어서 Start()는
-        // 첫 Open()으로 패널이 켜진 다음 프레임에야 처음 돈다. 여기서 무조건 끄면 방금 연 패널이 바로 닫혔다.
-        // Open()이 먼저 불렸으면 그대로 둔다.
+        // 이 컴포넌트가 꺼진 패널 자신에 붙어 있어서 Start()는 첫 Open()으로 패널이 켜진 다음 프레임에야 처음 돈다.
+        // 여기서 무조건 끄면 방금 연 패널이 바로 닫히므로, Open()이 먼저 불렸으면 그대로 둔다.
         if (!_openedBeforeStart && drawingPanel) drawingPanel.SetActive(false);
     }
 
@@ -120,12 +119,9 @@ public class InstructionDrawing : MonoBehaviour,
         RenderTexture.active = prev;
         RenderTexture.ReleaseTemporary(rt);
 
-        // 2026-08-26: "화면 캡처가 위아래 반대로 나온다"는 실기 확인으로 여기 있던 상하 반전
-        // 보정을 없앴다 - 이 소스(화상통화 RawImage 텍스처)는 Blit→ReadPixels 라운드트립에서
-        // 실제로는 뒤집히지 않는데, 여기서 한 번 더 뒤집어서 오히려 화면 미리보기와 그 위에 그리는
-        // 좌표(펜/스티커)까지 전부 위아래가 뒤집힌 채로 어긋나 있었다. SendImage()도 짝을 맞춰서
-        // 같이 없앴다(그동안은 이 위치의 잘못된 반전과 그쪽의 반전이 우연히 서로 상쇄돼서 AR로
-        // 전송되는 최종 이미지만 정상으로 보였을 뿐).
+        // 상하 반전 보정을 하지 않는다. 이 소스(화상통화 RawImage 텍스처)는 Blit→ReadPixels를 거쳐도 뒤집히지
+        // 않으므로, 뒤집으면 미리보기와 그 위에 그리는 좌표(펜/스티커)가 어긋난다. SendImage()도 마찬가지로
+        // 반전하지 않는다.
 
         // 캡처 이미지에 표시
         if (capturedImage) capturedImage.texture = _drawTexture;

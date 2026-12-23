@@ -51,8 +51,8 @@ public class AlarmUI : MonoBehaviour
             _ => new Color(1f, 0.9f, 0f),     // 노랑 (info)
         };
 
-        // 2026-10-26: "모든 알림을 화상통화 요청 알림처럼" - 씬의 팝업 프리팹(popupPanel) 대신 눈앞에 뜨는 공용 HUD 알림으로
-        // 띄운다. 띠 색이 심각도, 버튼은 설비로 이동/닫기(누를 때까지 떠 있음). 공용 알림이 없을 때만 예전 팝업을 쓴다.
+        // 고장예지 알람은 원격지원 요청과 같은 공용 HUD 알림으로 띄운다. 띠 색이 심각도, 버튼은 설비로 이동/닫기
+        // (누를 때까지 떠 있음). 공용 알림이 없을 때만 씬의 팝업 프리팹(popupPanel)을 쓴다.
         string title = $"{alarm.equipment?.name}의 고장예지 확률이 임계값을 초과하였습니다.";
         if (SupportCallRequestAlert.Instance != null)
         {
@@ -93,11 +93,8 @@ public class AlarmUI : MonoBehaviour
                     {
                         RigTeleport.MoveTo(xrRig, marker.teleportPoint);
                     }));
-                    // "고장예지 알람 설비로 이동할 때 뭔가 효과(테두리 등)가 있었으면 좋겠다" 요청 -
-                    // 도착한 설비를 잠깐 밝은 색으로 펄스 하이라이트해서 어떤 설비인지 바로 알아보게 한다.
-                    // 지원요청 수락 텔레포트(SupportCallList.cs)에서도 재사용하도록 EquipmentMarker에 있다.
-                    // marker(설비) 자신에게 코루틴을 걸어야 한다 - 이 컴포넌트가 나중에 비활성화돼도
-                    // 설비 자신은 안 꺼지니 안전하다(SupportCallList.cs와 동일한 이유).
+                    // 도착한 설비를 잠깐 밝은 색으로 하이라이트해 어떤 설비인지 알아보게 한다(SupportCallList.cs에서도 사용).
+                    // 이 컴포넌트가 나중에 비활성화돼도 코루틴이 끊기지 않도록 marker(설비) 자신에게 건다.
                     marker.StartCoroutine(marker.Highlight());
                 }
                 else

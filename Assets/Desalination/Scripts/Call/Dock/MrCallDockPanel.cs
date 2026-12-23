@@ -69,7 +69,7 @@ public class MrCallDockPanel : MonoBehaviour
     {
         if (!view.IsVisible) return;
         view.SetCallTime(Mathf.Max(0, Mathf.FloorToInt(Time.time - callStartTime)));
-        // 헤더 제목/진행 단계 - WorkGuidePanel의 실제 진행 상황을 그대로 반영한다("2/3 단계는 뭐야?" 피드백).
+        // 헤더 제목/진행 단계 - WorkGuidePanel의 실제 진행 상황을 그대로 반영한다.
         var guide = WorkGuidePanel.Instance;
         view.SetHeader(WorkGuidePanel.JobTitle, guide != null ? $"진행중 · {guide.StepIndex + 1} / {guide.StepCount}단계" : "");
     }
@@ -130,10 +130,8 @@ public class MrCallDockPanel : MonoBehaviour
         MrArrivalState.RestoreArrival();
     }
 
-    // "AR에서 저장 완료하면 MR도 진행 패널을 종료해야 하고, 설비 깜빡임도 사라져야 해" - 통화가
-    // 이미 끝나있을 수도 있어서(작업 종료 후 결과저장까지 가는 동안 통화를 먼저 끊었을 수 있음)
-    // call_end와 별개로 처리한다. 도크가 이미 닫혀있어도 안전하게 아무 일도 안 하고,
-    // 깜빡이던 설비 하이라이트는 통화 상태와 무관하게 항상 정리한다.
+    // AR의 결과 저장 완료 신호. 통화가 이미 끝났을 수 있어 call_end와 별개로 처리한다. 도크가 이미 닫혀
+    // 있으면 아무 일도 하지 않고, 설비 하이라이트는 통화 상태와 무관하게 항상 정리한다.
     void HandleMaintenanceComplete()
     {
         IsInCall = false;

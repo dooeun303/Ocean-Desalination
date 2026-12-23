@@ -7,13 +7,12 @@ using UnityEngine;
 //  - 그 외: 눈앞
 public class DockArrivalLayout
 {
-    // 도크는 작은 HUD 버튼들과 같은 MrUiTheme.HudDepth(1.4)를 그대로 썼더니, 전체 크기(900x1084
-    // 유닛)가 커서 얼굴 바로 앞을 가릴 만큼 크게 보였다("너무 가까워" 실기 확인). 버튼들은 크기가
-    // 작아 그 거리에서도 괜찮았지만, 도크는 더 멀리 둬야 같은 체감 크기가 된다.
+    // 도크는 전체 크기(900x1084 유닛)가 커서 작은 HUD 버튼들과 같은 MrUiTheme.HudDepth(1.4)에 두면 시야를
+    // 가린다. 버튼보다 멀리 둔다.
     public const float DockDepth = 2.2f;
     // 양옆 자리는 시선에서 ±SideYaw 돌린 방향 SideDistance에 두고 사용자 쪽을 바라보게 - 살짝 안쪽으로 기울어진 부채꼴.
     const float SideYaw = 38f;
-    const float SideDistance = 3.0f; // 2026-10-21 "너무 앞에 나와 있어" 1.8 → 2.4 (가운데 도크 2.2보다 살짝 뒤)
+    const float SideDistance = 3.0f; // 옆 패널까지의 거리(m). 가운데 도크보다 뒤에 둔다
 
     bool hasRightSlot;
     Vector3 rightSlotPos;

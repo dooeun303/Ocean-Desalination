@@ -26,9 +26,8 @@ public class EquipmentPanel : MonoBehaviour
 
     private readonly string[] _sensorOrder = { "temperature", "pressure", "vibration", "rpm" };
 
-    // 2026-10-27: "설비 정보 패널에 실시간 데이터 값이 바인딩 되어야 해" - 패널이 보이는 동안 이 주기로 센서
-    // 최신값(sensor_reading의 마지막 값)을 다시 불러온다. 값을 넣는 쪽은 통합 DB 연동 전까지 서버의
-    // 테스트용 생성기(POST /api/sensor-sim).
+    // 패널이 보이는 동안 이 주기로 센서 최신값(sensor_reading의 마지막 값)을 다시 불러온다. 값을 넣는 쪽은
+    // 통합 DB 연동 전까지 서버의 테스트용 생성기(POST /api/sensor-sim).
     const float SensorRefreshSeconds = 3f;
     Canvas _canvas;
     bool _sensorsLoggedOnce;

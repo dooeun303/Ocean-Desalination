@@ -28,7 +28,7 @@ public class EquipmentMarker : MonoBehaviour
     public float outlineWidth = 6f;
     [Tooltip("바닥 링 반지름(m). > 0 이면 이 값을 그대로. 0 이면 설비 바운즈에서 자동(0.4~1.5m)")]
     public float ringRadius = 0.6f;
-    [Tooltip("하이라이트 때 설비 아래 바닥 링을 띄울지. 2026-10-20 요청으로 기본 끔(외곽선만)")]
+    [Tooltip("하이라이트 때 설비 아래 바닥 링을 띄울지. 기본은 끔(외곽선만)")]
     public bool showGroundRing = false;
 
     [Header("설비 정보 패널 (월드 스페이스)")]
@@ -65,9 +65,8 @@ public class EquipmentMarker : MonoBehaviour
     Coroutine _pulseCo;
     Outline _outline;
 
-    // 2026-10-21: "공정정보 조회 패널은 그랩이 안돼?" - 설비(pump1)의 XRSimpleInteractable은 Colliders 목록이
-    // 비어 있어서 자식 Collider를 전부 자기 것으로 가져가는데, 정보 패널이 그 자식이라 패널의 잡기용
-    // BoxCollider까지 설비가 가져갔다(콘솔: "collider ... will remain associated with pump1").
+    // 설비(pump1)의 XRSimpleInteractable은 Colliders 목록이 비어 있으면 자식 Collider를 전부 가져가므로,
+    // 자식인 정보 패널의 잡기용 BoxCollider까지 설비 것이 되어 패널을 잡을 수 없다.
     // 시작 후 한 프레임 뒤(XRI 등록이 끝난 뒤) 설비 쪽에서 패널 Collider를 빼고, 둘 다 다시 등록시킨다.
     IEnumerator Start()
     {
@@ -237,8 +236,8 @@ public class EquipmentMarker : MonoBehaviour
     }
 
     // ── 호버 외곽선 ──
-    // 2026-10-27 "설비를 포인트하고 있을 때(누르기 전) 어느 설비를 누르는지 알아야 한다" - 컨트롤러 레이가
-    // 설비에 닿아 있는 동안 얇은 흰 외곽선. 시선(Gaze) 인터랙터는 빼서 쳐다보기만 해도 켜지지 않게 한다.
+    // 컨트롤러 레이가 설비에 닿아 있는 동안 얇은 흰 외곽선을 켜서 누르기 전에 어느 설비인지 보여준다.
+    // 시선(Gaze) 인터랙터는 빼서 쳐다보기만 해도 켜지지 않게 한다.
     // 외곽선 컴포넌트는 Highlight()와 같은 것을 쓰고, 하이라이트 중이면 그쪽 색·펄스를 그대로 둔다.
     static readonly Color HoverColor = new Color(1f, 1f, 1f, 0.9f);
     const float HoverOutlineWidth = 4f;
@@ -475,9 +474,8 @@ public class EquipmentMarker : MonoBehaviour
     }
 
     // RectTransform 피벗이 가운데가 아니어도 "보이는 판의 중심"이 worldCenter에 오게 놓는다.
-    // 2026-10-27 Quest: "설비 클릭 시 설비 패널이 내 시야에 보여야 한다(회전 각도)" - 씬에 놓인 패널은 한 방향으로
-    // 고정이라 옆이나 뒤에서 누르면 비스듬하거나 뒷면이 보였다. 자리·크기는 그대로 두고 패널 중심을 축으로
-    // 수평 방향만 돌려 앞면이 사용자를 향하게 한다(기울기 없음).
+    // 씬에 놓인 패널은 한 방향으로 고정이라 옆이나 뒤에서 누르면 비스듬하거나 뒷면이 보인다. 자리·크기는
+    // 그대로 두고 패널 중심을 축으로 수평 방향만 돌려 앞면이 사용자를 향하게 한다(기울기 없음).
     public void FaceInfoPanelToViewer()
     {
         var p = ResolveInfoPanel();

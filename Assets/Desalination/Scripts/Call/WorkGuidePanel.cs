@@ -6,16 +6,13 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 
 // 작업 가이드 패널 - 화상통화가 수락되면 뜨고, 단계 진행은 AR이 주도한다(AR의 이전/다음 버튼이
 // InmoVideoCallSignaling.SendGuideStepControl()로 보내는 신호를 이 패널이 그대로 따라간다).
-// 2026-08-26: "AR이 작업을 넘기면 MR에서 자동으로 넘어가야 함, MR 이전/다음/완료 버튼은
-// 필요없어" - MR 자체 버튼(이전/다음/완료)을 없앴다. 지나온 단계는 AR이 다음으로 넘길 때마다
-// 자동으로 완료 표시된다(더 이상 수동 토글 없음).
+// MR에는 단계 버튼이 없고, 지나온 단계는 자동으로 완료 표시된다.
 //
-// 2026-09: 단계 데이터를 DB로 옮겼다. 통화 수락 시 support-call 상세(→ manual_id)를 받아
-// GET /api/manuals/{manual_id}/steps 로 스텝 목록을 불러온다. manual_id가 없거나 불러오지 못하면
-// 다른 설비의 단계를 대신 보여주지 않고 안내 문구 한 줄만 띄운다(AR의 MaintenanceJobs.NoManualSteps와 같은 문구).
+// 통화 수락 시 support-call 상세(→ manual_id)를 받아 GET /api/manuals/{manual_id}/steps 로 스텝 목록을
+// 불러온다. manual_id가 없거나 불러오지 못하면 다른 설비의 단계를 대신 보여주지 않고 안내 문구 한 줄만
+// 띄운다(AR의 MaintenanceJobs.NoManualSteps와 같은 문구).
 //
-// 씬의 기존 "화상통화" 패널이 어디에 어떻게 배치돼 있는지(3D 좌표) 몰라서, 대신 카메라에 매달아
-// 항상 시야 앞(HUD 방식)에 뜨게 했다. 위치가 마음에 안 들면 Update()의 로컬 오프셋 값만 조절하면 됨.
+// 카메라에 매달아 항상 시야 앞(HUD 방식)에 뜬다. 위치는 Update()의 로컬 오프셋 값으로 조절한다.
 public class WorkGuidePanel : MonoBehaviour
 {
     struct Step

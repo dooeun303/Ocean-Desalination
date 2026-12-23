@@ -116583,7 +116583,7 @@ MonoBehaviour:
   equipmentId: aff131a5-a135-4e5e-9b08-95d2707fda48
   teleportPoint: {fileID: 765749375}
   modelFileName: equipment_pump_p202.glb
-  partModelFileName: bearing_export.glb
+  partModelFileName: 
   highlightTarget: {fileID: 0}
   ringAnchor: {fileID: 0}
   rimColor: {r: 0.35, g: 0.8, b: 1, a: 1}
@@ -120929,7 +120929,7 @@ MonoBehaviour:
   equipmentId: 05d469c3-673b-4fd9-9665-acf080511775
   teleportPoint: {fileID: 904169224}
   modelFileName: pump_export.glb
-  partModelFileName: bearing_export.glb
+  partModelFileName: 
   highlightTarget: {fileID: 0}
   ringAnchor: {fileID: 1313142801}
   rimColor: {r: 0.35, g: 0.8, b: 1, a: 1}
