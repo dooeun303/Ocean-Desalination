@@ -6,25 +6,21 @@ using Agora_RTC_Plugin.API_Example.Examples.Advanced.JoinChannelVideoToken;
 // 화상통화 도크 전용 Agora 엔진 - 채널 join/leave와 원격(AR) 영상 뷰 생성·삭제만 맡는다.
 // 2026-08-26: 씬의 "화상통화_일반"(JoinChannelVideoToken) 인스턴스에는 의존하지 않고 이 엔진을 직접 만든다
 // (그 GameObject가 비활성이라 코루틴을 못 돌렸음). MakeVideoView/DestroyVideoView static 유틸만 재사용.
-// 통화 녹화(MrCallRecorder)도 이 엔진을 쓴다 - 녹화 전용 채널({채널}_mrrec) 이벤트는 영상 뷰와 무관하게 거른다.
 public class DockAgoraSession : IDisposable
 {
     // InmoCallManager.cs(AR)/JoinChannelVideoToken.cs(MR 원본 로직)와 동일한 App ID(토큰은 RtcApi).
     const string AgoraAppID = "5b6baf59793d494f95554d1246847731";
 
     readonly RectTransform videoContainer;
-    readonly MrCallRecorder recorder; // null이면 녹화 안 함
     readonly Action<bool> setWaitingForVideo;
 
     IRtcEngineEx engine;
-    public IRtcEngineEx Engine => engine;
     public bool InChannel { get; private set; }
     public string Channel { get; private set; }
 
-    public DockAgoraSession(RectTransform videoContainer, MrCallRecorder recorder, Action<bool> setWaitingForVideo)
+    public DockAgoraSession(RectTransform videoContainer, Action<bool> setWaitingForVideo)
     {
         this.videoContainer = videoContainer;
-        this.recorder = recorder;
         this.setWaitingForVideo = setWaitingForVideo;
     }
 
@@ -52,7 +48,6 @@ public class DockAgoraSession : IDisposable
     public void Leave()
     {
         if (!InChannel) return;
-        recorder?.End(); // 녹화 마무리 + 전용 채널 나가기 → 업로드
         engine?.LeaveChannel();
         InChannel = false;
     }
@@ -60,7 +55,6 @@ public class DockAgoraSession : IDisposable
     public void Dispose()
     {
         if (engine == null) return;
-        recorder?.Abort();
         engine.LeaveChannel();
         engine.Dispose();
         engine = null;
@@ -79,8 +73,6 @@ public class DockAgoraSession : IDisposable
             areaCode = AREA_CODE.AREA_CODE_GLOB
         });
         engine.InitEventHandler(new EventHandler(this));
-        if (recorder != null)
-            MrCallRecorder.ConfigureEngine(engine); // MR 화면 녹화용 외부 비디오 소스 (join 전에 켜야 함)
     }
 
     // JoinChannelVideoToken.UserEventHandler와 같은 목적 - 원격(AR) 유저가 들어오면 영상 뷰를 만들고, 나가면 지운다.
@@ -89,14 +81,9 @@ public class DockAgoraSession : IDisposable
         readonly DockAgoraSession s;
         internal EventHandler(DockAgoraSession session) { s = session; }
 
-        public override void OnJoinChannelSuccess(RtcConnection connection, int elapsed)
-        {
-            s.recorder?.OnJoinChannelSuccess(connection);
-        }
-
         public override void OnUserJoined(RtcConnection connection, uint uid, int elapsed)
         {
-            if (connection.channelId != s.Channel) return; // 녹화 전용 채널({채널}_mrrec) 이벤트는 도크 영상과 무관
+            if (connection.channelId != s.Channel) return;
             JoinChannelVideoToken.MakeVideoView(uid, connection.channelId, s.videoContainer);
             s.setWaitingForVideo(false);
         }

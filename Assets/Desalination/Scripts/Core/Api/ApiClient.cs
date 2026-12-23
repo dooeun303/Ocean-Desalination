@@ -50,18 +50,6 @@ public static class ApiClient
         yield return Run(req, timeout, onOk, onFail);
     }
 
-    // 큰 파일을 메모리에 올리지 않고 그대로 스트리밍 업로드(녹화 mp4 등). 업로드는 오래 걸릴 수 있어 타임아웃 없음.
-    public static IEnumerator PostFile(string path, string filePath, string contentType, Action onOk, Action<string> onFail)
-    {
-        using var req = new UnityWebRequest(Url(path), "POST")
-        {
-            uploadHandler = new UploadHandlerFile(filePath),
-            downloadHandler = new DownloadHandlerBuffer(),
-        };
-        req.SetRequestHeader("Content-Type", contentType);
-        yield return Run<object>(req, 0, _ => onOk?.Invoke(), onFail);
-    }
-
     public static IEnumerator GetTexture(string url, Action<Texture2D> onOk, Action<string> onFail,
         int timeout = ServerConfig.LongRequestTimeout)
     {

@@ -9,11 +9,6 @@ using UnityEngine;
 // 씬에 빈 GameObject 하나 만들어서 이 컴포넌트만 붙이면 된다(MR: 시스템/MrCallDockPanel).
 public class MrCallDockPanel : MonoBehaviour
 {
-    // 통화 수락~종료 동안 AR 원격 영상 / MR 시점 화면을 mp4로 녹화 → 종료 시 서버 업로드.
-    // 2026-10-20 잠시 껐다가 2026-10-21 다시 켬(영상·통화 음성 저장 필요). false로 바꾸면 녹화 안 함.
-    // 꺼져 있으면 recorder가 null - 녹화 전용 채널/토큰/외부 비디오 소스도 안 쓴다.
-    const bool EnableCallRecording = true;
-
     // 2026-10-23: 예전엔 토큰 발급이 한 번 실패하면 조용히 끝나서 도크가 "연결 대기 중"으로 영원히 남았다.
     // 몇 번 재시도하고, 그래도 안 되면 영상 영역에 실패를 표시한다(닫기 버튼으로 통화를 끝내면 됨).
     const int TokenAttempts = 3;
@@ -27,7 +22,6 @@ public class MrCallDockPanel : MonoBehaviour
     MrCallDockView view;
     DockAgoraSession agora;
     readonly DockArrivalLayout layout = new DockArrivalLayout();
-    MrCallRecorder recorder;
 
     InstructionDrawing instructionDrawing;
     InfoShareManager infoShareManager;
@@ -37,9 +31,8 @@ public class MrCallDockPanel : MonoBehaviour
 
     void Awake()
     {
-        if (EnableCallRecording) recorder = gameObject.AddComponent<MrCallRecorder>();
         view = new MrCallDockView();
-        agora = new DockAgoraSession(view.VideoContainer, recorder, view.SetWaitingForVideo);
+        agora = new DockAgoraSession(view.VideoContainer, view.SetWaitingForVideo);
 
         view.CloseClicked += OnCloseClicked;
         view.TabClicked += view.SelectTab;
@@ -181,17 +174,6 @@ public class MrCallDockPanel : MonoBehaviour
         view.SetConnectingText(MrCallDockView.DefaultConnectingText);
 
         agora.Join(token, channel);
-        if (recorder == null) yield break; // 녹화 꺼짐
-
-        // 녹화 세션 시작 - 실제 MR 화면 녹화는 전용 채널 토큰을 받은 뒤 StartViewCapture에서.
-        recorder.Begin(agora.Engine, channel, VideoCallSignalingMR.CurrentSupportCallId);
-
-        // MR 시점 화면 녹화용 전용 채널({채널}_mrrec) 토큰 - 받지 못하면 녹화만 건너뛰고 통화는 그대로.
-        string recToken = null;
-        yield return RtcApi.Token(channel + "_mrrec", t => recToken = t,
-            e => Debug.LogWarning("[MrCallDockPanel][Agora] 녹화 채널 토큰 발급 실패: " + e));
-        if (channel != channelName || !agora.InChannel || recToken == null) yield break;
-        recorder.StartViewCapture(recToken);
     }
 
     void LeaveAgoraChannel()
