@@ -56,16 +56,3 @@ public static class FileApi
         yield return ApiClient.PostForm<object>("/api/files/instruction", form, _ => onOk?.Invoke(), onFail);
     }
 }
-
-// 화상통화 음성 → 전사+요약 - /api/ai/voice-summary
-public static class AiApi
-{
-    // 서버가 응답하면 onResponse(성공 여부는 r.success로 판단), 통신 자체가 실패하면 onFail.
-    public static IEnumerator VoiceSummary(byte[] wav, string maintenanceId, Action<SummaryResponse> onResponse, Action<string> onFail)
-    {
-        var form = new WWWForm();
-        form.AddBinaryData("audio", wav, "audio.wav", "audio/wav");
-        if (!string.IsNullOrEmpty(maintenanceId)) form.AddField("maintenance_id", maintenanceId);
-        yield return ApiClient.PostForm("/api/ai/voice-summary", form, onResponse, onFail);
-    }
-}

@@ -251,7 +251,7 @@ public class RemoteSupportResultPanel : MonoBehaviour
 
     void Status(string s) { if (statusText) statusText.text = s; }
 
-    // float[] → 16bit PCM WAV (AudioRecorder.cs와 동일 방식)
+    // float[] → 16bit PCM WAV
     static byte[] ToWav(float[] s, int ch, int rate)
     {
         using var ms = new MemoryStream();
