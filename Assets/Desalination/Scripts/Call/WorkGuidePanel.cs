@@ -11,8 +11,8 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 // 자동으로 완료 표시된다(더 이상 수동 토글 없음).
 //
 // 2026-09: 단계 데이터를 DB로 옮겼다. 통화 수락 시 support-call 상세(→ manual_id)를 받아
-// GET /api/manuals/{manual_id}/steps 로 스텝 목록을 불러온다. manual_id가 없거나 서버 실패 시
-// FallbackSteps(펌프 베어링 시나리오)로 degrade 한다.
+// GET /api/manuals/{manual_id}/steps 로 스텝 목록을 불러온다. manual_id가 없거나 불러오지 못하면
+// 다른 설비의 단계를 대신 보여주지 않고 안내 문구 한 줄만 띄운다(AR의 MaintenanceJobs.NoManualSteps와 같은 문구).
 //
 // 씬의 기존 "화상통화" 패널이 어디에 어떻게 배치돼 있는지(3D 좌표) 몰라서, 대신 카메라에 매달아
 // 항상 시야 앞(HUD 방식)에 뜨게 했다. 위치가 마음에 안 들면 Update()의 로컬 오프셋 값만 조절하면 됨.
@@ -25,17 +25,8 @@ public class WorkGuidePanel : MonoBehaviour
         public Step(string ar, string mr) { this.ar = ar; this.mr = mr; }
     }
 
-    // 서버/DB를 못 불러왔을 때만 쓰는 폴백 (구 PumpBearingWearSteps). 실제 데이터는 manual_step 테이블.
-    // 2026-10-20: DB(sample_data.sql 2-1)와 같이 공구 없이 확인하는 3단계로 줄임.
-    static readonly Step[] FallbackSteps =
-    {
-        new Step("펌프 외관과 주변을 확인하세요",
-            "고압펌프 #1 - AI가 베어링 마모 의심 징후를 감지했습니다. 베어링 하우징·배관 연결부와 바닥에 누유, 녹, 이물질이 없는지 육안으로 확인하세요."),
-        new Step("소리와 진동을 확인하세요",
-            "펌프 가동 중 베어링 쪽에서 덜컹거림, 끼익 소리 등 평소와 다른 소음이나 떨림이 있는지 확인하세요. 회전부에는 손대지 마세요."),
-        new Step("고정 볼트 상태를 확인하세요",
-            "펌프 받침대와 베어링 하우징 고정 볼트가 빠지거나 헐거워 보이지 않는지, 주변에 녹이나 틈이 없는지 육안으로 확인하세요."),
-    };
+    static readonly Step NoManualStep = new Step("할당된 매뉴얼이 없습니다", "");
+    static readonly Step LoadFailedStep = new Step("작업 단계를 불러오지 못했습니다", "");
 
     // MrCallDockPanel 헤더가 그대로 가져다 쓴다. SupportCallList가 수락 시 "설비명 · 작업유형"으로 정한다.
     public static string JobTitle = "작업 가이드";
@@ -140,10 +131,11 @@ public class WorkGuidePanel : MonoBehaviour
     IEnumerator LoadStepsAndShow()
     {
         string manualId = null;
+        bool callLoaded = false;
 
         string callId = VideoCallSignalingMR.CurrentSupportCallId;
         if (!string.IsNullOrEmpty(callId))
-            yield return SupportCallApi.Get(callId, d => manualId = d?.manual_id,
+            yield return SupportCallApi.Get(callId, d => { callLoaded = d != null; manualId = d?.manual_id; },
                 e => Debug.LogWarning("[WorkGuide] support-call 상세 로드 실패: " + e));
 
         steps.Clear();
@@ -154,10 +146,7 @@ public class WorkGuidePanel : MonoBehaviour
                 e => Debug.LogWarning("[WorkGuide] 스텝 로드 실패: " + e));
 
         if (steps.Count == 0)
-        {
-            Debug.LogWarning("[WorkGuide] 스텝 데이터 없음 - 폴백 시나리오 사용");
-            steps.AddRange(FallbackSteps);
-        }
+            steps.Add(callLoaded && string.IsNullOrEmpty(manualId) ? NoManualStep : LoadFailedStep);
 
         // 헤더 제목(JobTitle)은 SupportCallList가 정한 "설비명 · 작업유형"을 그대로 둔다 - AR과 같게.
         // 2026-10-21: 예전엔 여기서 manual.title("…베어링 마모 점검 매뉴얼")로 덮어써서 AR 제목과 달랐다.
